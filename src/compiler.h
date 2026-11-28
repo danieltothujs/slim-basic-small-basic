@@ -410,7 +410,7 @@ static Node * find_sub(Parser * p, const char * s) {
 static int allow_sub_call;
 static int omitted(const char * n) {
     const char * list[] = {
-        "Flickr.GetRandomPicture", "Flickr.GetPictureOfMoment", "Desktop.SetWallPaper"
+        "Flickr.GetRandomPicture", "Flickr.GetPictureOfMoment"
     };
     for (size_t i = 0; i < LEN(list); i++) if (eq(list[i], n)) return 1;
     return 0;
@@ -423,7 +423,6 @@ static void api_warning(const char * name, int line) {
 static void validate_expr(Parser * p, Node * n) {
     if (!n) return;
     if (n->kind == E_CALL) {
-        if (eq(n->s, "Array.RemoveValue") && (!n->a || n->a->kind != E_VAR)) parse_error(p, n->line, 1, "Array.RemoveValue needs an array variable");
         api_warning(n->s, n->line);
         if (strchr(n->s, '.')) {
             const API * a = lookup(methods, LEN(methods), n->s);
@@ -578,11 +577,11 @@ static int emit_expr(FILE * f, Parser * p, Node * n) {
             ids[argc++] = emit_expr(f, p, v);
         }
         int id =++ tempid;
-        if (eq(n->s, "Array.RemoveValue")) {
+        if (eq(n->s, "Array.RemoveValue") && n->a->kind==E_VAR) {
             if (n->a->kind != E_VAR) fatal("Array.RemoveValue requires an array variable");
-            fprintf(f, "(void)v%d;V v%d=remove_array_value(", ids[0], id);
+            fprintf(f, "V v%d=remove_array_value(v%d.a ? ", id, ids[0]);
             cquote(f, n->a->s);
-            fprintf(f, ",v%d);\n", ids[1]);
+            fprintf(f, " : textof(v%d),v%d);\n", ids[0], ids[1]);
         } else if (!strchr(n->s, '.')) {
             Node * sub = find_sub(p, n->s);
             fprintf(f, "sb_sub_%d(); V v%d=(V){0};\n", sub->id, id);
@@ -675,7 +674,7 @@ static void emit_block(FILE * f, Parser * p, Node * n) {
                 if (lhs->kind == E_PROP) {
                     const API * pr = lookup(properties, LEN(properties), lhs->s);
                     if (pr->args == 2) {
-                        int ev = eq(lhs->s, "GraphicsWindow.MouseDown") ? 0 : eq(lhs->s, "GraphicsWindow.MouseMove") ? 1 : eq(lhs->s, "GraphicsWindow.KeyDown") ? 2 : eq(lhs->s, "GraphicsWindow.KeyUp") ? 3 : 4;
+                        int ev = eq(lhs->s, "GraphicsWindow.MouseDown") ? 0 : eq(lhs->s, "GraphicsWindow.MouseMove") ? 1 : eq(lhs->s, "GraphicsWindow.KeyDown") ? 2 : eq(lhs->s, "GraphicsWindow.KeyUp") ? 3 : eq(lhs->s, "GraphicsWindow.MouseUp") ? 5 : eq(lhs->s, "Controls.ButtonClicked") ? 6 : eq(lhs->s, "Controls.TextTyped") ? 7 : eq(lhs->s,"GraphicsWindow.TextInput") ? 8 : 4;
                         fprintf(f, "event_set(%d,sb_sub_%d);\n", ev, find_sub(p, n->b->s)->id);
                     } else {
                         int v = emit_expr(f, p, n->b);
@@ -810,6 +809,7 @@ static int generate(FILE * f, Parser * p, int standalone) {
     "#include <sys/select.h>\n"
     "#include <dlfcn.h>\n"
     "#include <dirent.h>\n"
+    "#include <termios.h>\n"
     "#endif\n"
     "\n", f);
     fputs(slim_platform_source, f);
@@ -831,6 +831,8 @@ static int generate(FILE * f, Parser * p, int standalone) {
         "extern __typeof__(*sd.GetGlobalMouseState) SDL_GetGlobalMouseState;sd.GetGlobalMouseState=SDL_GetGlobalMouseState;\n"
         "extern __typeof__(*sd.GetWindowPosition) SDL_GetWindowPosition;sd.GetWindowPosition=SDL_GetWindowPosition;\n"
         "extern __typeof__(*sd.SetWindowPosition) SDL_SetWindowPosition;sd.SetWindowPosition=SDL_SetWindowPosition;\n"
+        "extern __typeof__(*sd.WarpMouseGlobal) SDL_WarpMouseGlobal;sd.WarpMouseGlobal=SDL_WarpMouseGlobal;\n"
+        "extern __typeof__(*sd.ShowCursor) SDL_ShowCursor;sd.ShowCursor=SDL_ShowCursor;\n"
         "extern __typeof__(*sd.HideWindow) SDL_HideWindow;sd.HideWindow=SDL_HideWindow;\n"
         "extern __typeof__(*sd.SetWindowResizable) SDL_SetWindowResizable;sd.SetWindowResizable=SDL_SetWindowResizable;\n"
         "extern __typeof__(*sd.SetWindowSize) SDL_SetWindowSize;sd.SetWindowSize=SDL_SetWindowSize;\n"
@@ -899,7 +901,11 @@ static int generate(FILE * f, Parser * p, int standalone) {
         fputs("extern __typeof__(*slim_media_sdl.FreeSurface) SDL_FreeSurface;slim_media_sdl.FreeSurface=SDL_FreeSurface;\n", f);
         fputs("slim_media_sdl.library=(void*)1;}\n", f);
     }
-    fputs("int main(void){", f);
+    fputs("int main(int argc,char **argv){", f);
+#ifdef _WIN32
+    fputs("unicode_main_args(&argc,&argv);",f);
+#endif
+    fputs("program_argc=argc;program_argv=argv;",f);
     if (standalone && needs_graphics(p)) fputs("slim_bind_media();", f);
     fputs("runtime_init();atexit(runtime_cleanup);\n", f);
     emit_for_decls(f, p->root);

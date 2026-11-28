@@ -21,6 +21,7 @@ typedef struct {
     void (*layout_font)(void *, const void *);
     void (*layout_width)(void *, int);
     void (*layout_wrap)(void *, int);
+    void (*layout_pixels)(void *, int *, int *);
     void *(*font_create)(const char *);
     void (*font_size)(void *, double);
     void (*font_style)(void *, int);
@@ -69,6 +70,7 @@ static int slim_vector_load(void) {
         {slim_vector.pango_library,"pango_layout_set_font_description",&slim_vector.layout_font,sizeof(slim_vector.layout_font)},
         {slim_vector.pango_library,"pango_layout_set_width",&slim_vector.layout_width,sizeof(slim_vector.layout_width)},
         {slim_vector.pango_library,"pango_layout_set_wrap",&slim_vector.layout_wrap,sizeof(slim_vector.layout_wrap)},
+        {slim_vector.pango_library,"pango_layout_get_pixel_size",&slim_vector.layout_pixels,sizeof(slim_vector.layout_pixels)},
         {slim_vector.pango_library,"pango_font_description_from_string",&slim_vector.font_create,sizeof(slim_vector.font_create)},
         {slim_vector.pango_library,"pango_font_description_set_absolute_size",&slim_vector.font_size,sizeof(slim_vector.font_size)},
         {slim_vector.pango_library,"pango_font_description_set_style",&slim_vector.font_style,sizeof(slim_vector.font_style)},
@@ -86,6 +88,20 @@ static int slim_vector_load(void) {
     return 1;
 }
 
+static int slim_vector_measure(const char *text, int size, int italic, const char *family, int *width, int *height) {
+    if (!slim_vector_load()) return 0;
+    uint32_t pixel = 0;
+    void *surface = slim_vector.surface_create((unsigned char *)&pixel,0,1,1,4);
+    if (!surface || slim_vector.surface_status(surface)) { if(surface)slim_vector.surface_destroy(surface);return 0; }
+    void *context = slim_vector.context_create(surface);
+    void *layout = slim_vector.layout_create(context);
+    void *font = slim_vector.font_create(family);
+    slim_vector.font_size(font,size*1024.0);slim_vector.font_style(font,italic?2:0);
+    slim_vector.layout_font(layout,font);slim_vector.layout_text(layout,text,-1);
+    slim_vector.layout_pixels(layout,width,height);
+    slim_vector.font_destroy(font);slim_vector.object_release(layout);
+    slim_vector.context_destroy(context);slim_vector.surface_destroy(surface);return 1;
+}
 static int slim_vector_text(uint32_t *pixels, int width, int height,
                             double x, double y, double bound, const char *text,
                             int size, int italic, uint32_t color, const char *family) {

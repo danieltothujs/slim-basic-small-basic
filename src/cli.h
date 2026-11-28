@@ -26,8 +26,8 @@ static void usage(void) {
     "SLIM_TERMINAL selects a custom terminal launcher executable on Linux.\n"
     "Ctrl+plus/minus or Ctrl+mouse-wheel: editor font size; Ctrl+0 resets.\n"
     "F5 Run, F6 Stop, Ctrl+S Save, Ctrl+Shift+S Save As, Ctrl+E Export.\n"
-    "Ctrl+F Find/Replace; Ctrl+Space Complete. The command guide includes examples.\n"
-    "PNG/BMP images, HTTP/HTTPS assets, WAV audio, rotation and font selection are supported.\nFlickr and wallpaper remain unavailable.\n"
+    "Ctrl+F Find/Replace; Ctrl+Space Complete. F1 opens contextual help; documentation is in lang/docs_en.json.\n"
+    "PNG/BMP images, HTTP/HTTPS assets, WAV audio, rotation and font selection are supported.\nFlickr remains unavailable. Wallpaper requires Windows or GNOME/Cinnamon.\n"
     "SLIM_CC selects the GCC-compatible compiler executable, without flags.");
 }
 

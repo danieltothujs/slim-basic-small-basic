@@ -145,6 +145,22 @@ static void web_document(WebClient *client) {
     free(text); free(saved); free(path); free(body);
 }
 
+static void web_docs(WebClient *client,const char *language) {
+    char *body=docs_read(language);
+    if(!body){web_text(client,404,"Documentation is missing. Keep lang/docs_en.json beside the executable.");return;}
+    web_reply(client,200,"application/json; charset=utf-8",body);free(body);
+}
+static void web_languages(WebClient *client) {
+    char directory[PATH_MAX];docs_directory(directory,sizeof(directory));int count;
+    char **list=slim_list_dir(directory,&count);char body[8192]="[";size_t used=1;
+    for(int i=0;i<count;i++){size_t len=strlen(list[i]);
+        if(len>10 && !strncmp(list[i],"docs_",5) && !strcmp(list[i]+len-5,".json")){
+            list[i][len-5]=0;const char *language=list[i]+5;
+            if(docs_language_valid(language) && used+strlen(language)+5<sizeof(body)){int n=snprintf(body+used,sizeof(body)-used,"%s\"%s\"",used>1?",":"",language);used+=(size_t)n;}
+        }free(list[i]);
+    }free(list);snprintf(body+used,sizeof(body)-used,"]");web_reply(client,200,"application/json; charset=utf-8",body);
+}
+
 static void web_catalog(WebClient *client) {
     /* The compiler and editor share the same catalogue and examples. */
     size_t capacity = 1024 * 1024, used = 0;
@@ -235,6 +251,8 @@ static void web_route(WebServer *server, WebClient *client) {
         if (!strcmp(path, "/api/state")) web_state(server, client);
         else if (!strcmp(path, "/api/document")) web_document(client);
         else if (!strcmp(path, "/api/catalog")) web_catalog(client);
+        else if (!strcmp(path,"/api/languages")) web_languages(client);
+        else if (!strncmp(path,"/api/docs?lang=",15)) web_docs(client,path+15);
         else web_text(client, 404, "Unknown endpoint.");
         return;
     }

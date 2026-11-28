@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Slim Basic</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5h7l2 3h9v12H3V7Z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V3h14l4 4v12a2 2 0 0 1-2 2ZM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v7h16v-7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-3-7-2-10-1v15c4-2 7-2 10 0 3-2 6-2 10 0V4c-4-1-7-2-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  </svg>
+  <div class="app">
+    <header class="toolbar" aria-label="Editor toolbar">
+      <strong class="brand">Slim Basic</strong>
+      <div class="tools file-tools">
+        <button data-action="new" title="New (Ctrl+N)"><svg><use href="#i-plus"/></svg><span>New</span></button>
+        <button data-action="open" title="Open (Ctrl+O)"><svg><use href="#i-folder"/></svg><span>Open</span></button>
+        <button data-action="save" title="Save (Ctrl+S)"><svg><use href="#i-save"/></svg><span>Save</span></button>
+        <button data-action="save-as" class="optional" title="Save As (Ctrl+Shift+S)">Save As</button>
+      </div>
+      <span class="divider"></span>
+      <div class="tools">
+        <button data-action="run" class="run" title="Run in a separate terminal (F5)"><svg><use href="#i-play"/></svg><span>Run</span><kbd>F5</kbd></button>
+        <button data-action="stop" title="Stop (F6)" disabled><svg><use href="#i-stop"/></svg><span>Stop</span></button>
+        <button data-action="check" class="optional" title="Check syntax"><svg><use href="#i-check"/></svg><span>Check</span></button>
+        <button data-action="export" title="Export executable (Ctrl+E)"><svg><use href="#i-export"/></svg><span>Export</span></button>
+      </div>
+      <div class="tools utility-tools">
+        <button data-action="find" title="Find and replace (Ctrl+F)" aria-label="Find and replace"><svg><use href="#i-search"/></svg></button>
+        <button data-action="guide" id="guide-toggle" title="Context help (F1)" aria-label="Context help" aria-controls="guide-panel" aria-expanded="true"><svg><use href="#i-book"/></svg></button>
+        <button data-action="theme" title="Toggle theme" aria-label="Toggle theme"><svg><use href="#i-theme"/></svg></button>
+        <button data-action="shutdown" title="Close IDE" aria-label="Close IDE"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </header>
+    <div class="document-bar"><span id="filename">Untitled.sb</span><span id="modified" hidden>●</span></div>
+    <form id="find-panel" hidden>
+      <label class="sr-only" for="find-text">Find text</label><input id="find-text" placeholder="Find" autocomplete="off">
+      <button type="button" data-action="find-previous" title="Previous match (Shift+Enter)">↑</button><button type="submit" title="Next match (Enter)">↓</button>
+      <label class="sr-only" for="replace-text">Replacement</label><input id="replace-text" placeholder="Replace with" autocomplete="off">
+      <button type="button" data-action="replace">Replace</button><button type="button" data-action="replace-all">All</button>
+      <button type="button" data-action="close-find" title="Close find" aria-label="Close find">×</button>
+    </form>
+    <section id="diagnostic" role="status" hidden><span id="diagnostic-text"></span><button data-action="close-diagnostic" aria-label="Dismiss diagnostic">×</button></section>
+    <div class="workspace">
+    <main class="editor-surface">
+      <div id="line-numbers" aria-hidden="true">1</div>
+      <div class="code-area"><pre id="highlight" aria-hidden="true"><code></code></pre><textarea id="editor" aria-label="Slim Basic source editor" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" dir="ltr"></textarea></div>
+    </main>
+    <aside id="guide-panel" aria-label="Context help">
+      <div class="guide-toolbar"><h2 id="guide-heading">Context help</h2><div><select id="docs-language" aria-label="Documentation language"><option value="en">English</option></select><button data-action="close-guide" aria-label="Collapse context help">×</button></div></div>
+      <p id="guide-hint" class="guide-hint">Ctrl+Space: commands · F1: help</p>
+      <article id="guide-article"><p id="guide-kind"></p><h3 id="guide-title"></h3><pre id="guide-signature"></pre><p id="guide-help"></p><p id="guide-status"></p><div id="guide-parameters"></div><div id="guide-returns"></div><h4 id="guide-example-heading">Example</h4><pre id="guide-example"></pre><p id="guide-explanation"></p><div class="guide-actions"><button id="guide-insert-example" data-action="insert-example">Insert example</button></div></article>
+    </aside>
+    </div>
+    <footer><span id="status-message" role="status">Connecting…</span><div><span id="cursor-position">Ln 1, Col 1</span><span id="zoom-level">16 px</span><span>UTF-8</span></div></footer>
+  </div>
+  <div id="completions" hidden><div id="completion-options" role="listbox" aria-label="Command completions"></div></div>
+  <div id="caret-mirror" aria-hidden="true"></div>
+  <dialog id="confirm-dialog"><form method="dialog"><h2>Save your changes?</h2><p>The current program has unsaved changes.</p><div class="dialog-actions"><button value="cancel">Cancel</button><button value="discard">Discard</button><button value="save" class="primary">Save</button></div></form></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,4080 @@
+{
+  "methods": [
+    {
+      "id": "Array.ContainsIndex",
+      "object": "Array",
+      "name": "ContainsIndex",
+      "signature": "Array.ContainsIndex(array, index)",
+      "description": "Gets whether or not the array contains the specified index. This is very useful when deciding if the array's index was initialized by some value or not.",
+      "parameters": [
+        {
+          "name": "array",
+          "description": "The array to check."
+        },
+        {
+          "name": "index",
+          "description": "The index to check."
+        }
+      ],
+      "returns": "\"True\" or \"False\" depending on if the index was present in the specified. array.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.ContainsIndex(scores, 1)",
+        "explanation": "With scores[1] = 42 and scores[2] = 99, the result is \"True\" because index 1 is initialized."
+      }
+    },
+    {
+      "id": "Array.ContainsValue",
+      "object": "Array",
+      "name": "ContainsValue",
+      "signature": "Array.ContainsValue(array, value)",
+      "description": "Gets whether or not the array contains the specified value. This is very useful when deciding if the array's value was stored in some index.",
+      "parameters": [
+        {
+          "name": "array",
+          "description": "The array to check."
+        },
+        {
+          "name": "value",
+          "description": "The value to check."
+        }
+      ],
+      "returns": "\"True\" or \"False\" depending on if the value was present in the specified. array.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.ContainsValue(scores, 42)",
+        "explanation": "The result is \"True\": one of the initialized array values is 42."
+      }
+    },
+    {
+      "id": "Array.GetAllIndices",
+      "object": "Array",
+      "name": "GetAllIndices",
+      "signature": "Array.GetAllIndices(array)",
+      "description": "Gets all the indices for the array, as another array.",
+      "parameters": [
+        {
+          "name": "array",
+          "description": "The array whose indices are requested."
+        }
+      ],
+      "returns": "An array filled with all the indices of the specified array. The index of the returned array starts from 1.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.GetAllIndices(scores)",
+        "explanation": "Returns another array containing the initialized keys. Read its entries from 1 to Array.GetItemCount(result); key order is unspecified."
+      },
+      "support": "The result has 1-based numeric indices. The source array is a map; enumeration order is unspecified."
+    },
+    {
+      "id": "Array.GetItemCount",
+      "object": "Array",
+      "name": "GetItemCount",
+      "signature": "Array.GetItemCount(array)",
+      "description": "Gets the number of items stored in the array.",
+      "parameters": [
+        {
+          "name": "array",
+          "description": "The array for which the count is requested."
+        }
+      ],
+      "returns": "The number of items in the specified array.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.GetItemCount(scores)",
+        "explanation": "The result is 2 because two indices are initialized."
+      }
+    },
+    {
+      "id": "Array.IsArray",
+      "object": "Array",
+      "name": "IsArray",
+      "signature": "Array.IsArray(array)",
+      "description": "Gets whether or not a given variable is an array.",
+      "parameters": [
+        {
+          "name": "array",
+          "description": "The variable to check."
+        }
+      ],
+      "returns": "\"True\" if the specified variable is an array. \"False\" otherwise.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.IsArray(scores)",
+        "explanation": "The result is \"True\" because scores contains indexed items."
+      }
+    },
+    {
+      "id": "Array.SetValue",
+      "object": "Array",
+      "name": "SetValue",
+      "signature": "Array.SetValue(arrayName, index, value)",
+      "description": "Sets a value for a given array and index.",
+      "parameters": [
+        {
+          "name": "arrayName",
+          "description": "The name of the array."
+        },
+        {
+          "name": "index",
+          "description": "Name of the index."
+        },
+        {
+          "name": "value",
+          "description": "The value to set."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nArray.SetValue(\"scores\", 1, 42)",
+        "explanation": "The name \"scores\" addresses the same global variable as scores[index]; this updates index 1 to 42."
+      }
+    },
+    {
+      "id": "Array.GetValue",
+      "object": "Array",
+      "name": "GetValue",
+      "signature": "Array.GetValue(arrayName, index)",
+      "description": "Gets a value for a given array and index.",
+      "parameters": [
+        {
+          "name": "arrayName",
+          "description": "The name of the array."
+        },
+        {
+          "name": "index",
+          "description": "The name of the index."
+        }
+      ],
+      "returns": "The value at the specified index of the specified array.",
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nresult = Array.GetValue(\"scores\", 1)",
+        "explanation": "The quoted array name addresses the global scores array. The result is the value stored at index 1."
+      }
+    },
+    {
+      "id": "Array.RemoveValue",
+      "object": "Array",
+      "name": "RemoveValue",
+      "signature": "Array.RemoveValue(arrayName, index)",
+      "description": "Removes the array item at the specified index.",
+      "parameters": [
+        {
+          "name": "arrayName",
+          "description": "The name of the array."
+        },
+        {
+          "name": "index",
+          "description": "The index of the item to remove."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "scores[1] = 42\nscores[2] = 99\nArray.RemoveValue(\"scores\", 1)",
+        "explanation": "Removes index 1 from the global scores array. Other items remain present."
+      }
+    },
+    {
+      "id": "Controls.AddButton",
+      "object": "Controls",
+      "name": "AddButton",
+      "signature": "Controls.AddButton(caption, left, top)",
+      "description": "Adds a button to the graphics window at the specified position.",
+      "parameters": [
+        {
+          "name": "caption",
+          "description": "The caption to display in the button."
+        },
+        {
+          "name": "left",
+          "description": "The x co-ordinate of the button."
+        },
+        {
+          "name": "top",
+          "description": "The y co-ordinate of the button."
+        }
+      ],
+      "returns": "The button that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Controls.AddButton(\"Go\", 20, 20)",
+        "explanation": "Runs Controls.AddButton with example values."
+      }
+    },
+    {
+      "id": "Controls.GetButtonCaption",
+      "object": "Controls",
+      "name": "GetButtonCaption",
+      "signature": "Controls.GetButtonCaption(buttonName)",
+      "description": "Gets the current caption of the specified button.",
+      "parameters": [
+        {
+          "name": "buttonName",
+          "description": "The Button whose caption is requested."
+        }
+      ],
+      "returns": "The current caption of the button.",
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nresult = Controls.GetButtonCaption(button)",
+        "explanation": "Runs Controls.GetButtonCaption with example values."
+      }
+    },
+    {
+      "id": "Controls.SetButtonCaption",
+      "object": "Controls",
+      "name": "SetButtonCaption",
+      "signature": "Controls.SetButtonCaption(buttonName, caption)",
+      "description": "Sets the caption of the specified button.",
+      "parameters": [
+        {
+          "name": "buttonName",
+          "description": "The Button whose caption needs to be set."
+        },
+        {
+          "name": "caption",
+          "description": "The new caption for the button."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.SetButtonCaption(button, \"Go\")",
+        "explanation": "Runs Controls.SetButtonCaption with example values."
+      }
+    },
+    {
+      "id": "Controls.AddTextBox",
+      "object": "Controls",
+      "name": "AddTextBox",
+      "signature": "Controls.AddTextBox(left, top)",
+      "description": "Adds a text input box to the graphics window at the specified position.",
+      "parameters": [
+        {
+          "name": "left",
+          "description": "The x co-ordinate of the text box."
+        },
+        {
+          "name": "top",
+          "description": "The y co-ordinate of the text box."
+        }
+      ],
+      "returns": "The text box that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Controls.AddTextBox(20, 20)",
+        "explanation": "Runs Controls.AddTextBox with example values."
+      }
+    },
+    {
+      "id": "Controls.AddMultiLineTextBox",
+      "object": "Controls",
+      "name": "AddMultiLineTextBox",
+      "signature": "Controls.AddMultiLineTextBox(left, top)",
+      "description": "Adds a multi-line text input box to the graphics window at the specified position.",
+      "parameters": [
+        {
+          "name": "left",
+          "description": "The x co-ordinate of the text box."
+        },
+        {
+          "name": "top",
+          "description": "The y co-ordinate of the text box."
+        }
+      ],
+      "returns": "The text box that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Controls.AddMultiLineTextBox(20, 20)",
+        "explanation": "Returns a control identifier. Keep it in a variable and pass it to GetTextBoxText, SetTextBoxText or SetSize. Enter inserts a line break."
+      }
+    },
+    {
+      "id": "Controls.GetTextBoxText",
+      "object": "Controls",
+      "name": "GetTextBoxText",
+      "signature": "Controls.GetTextBoxText(textBoxName)",
+      "description": "Gets the current text of the specified TextBox.",
+      "parameters": [
+        {
+          "name": "textBoxName",
+          "description": "The TextBox whose text is requested."
+        }
+      ],
+      "returns": "The text in the TextBox",
+      "example": {
+        "code": "box = Controls.AddTextBox(20, 20)\nresult = Controls.GetTextBoxText(box)",
+        "explanation": "Runs Controls.GetTextBoxText with example values."
+      }
+    },
+    {
+      "id": "Controls.SetTextBoxText",
+      "object": "Controls",
+      "name": "SetTextBoxText",
+      "signature": "Controls.SetTextBoxText(textBoxName, text)",
+      "description": "Sets the text of the specified TextBox.",
+      "parameters": [
+        {
+          "name": "textBoxName",
+          "description": "The TextBox whose text needs to be set."
+        },
+        {
+          "name": "text",
+          "description": "The new text for the TextBox."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "box = Controls.AddTextBox(20, 20)\nControls.SetTextBoxText(box, \"Hello world\")",
+        "explanation": "Runs Controls.SetTextBoxText with example values."
+      }
+    },
+    {
+      "id": "Controls.Remove",
+      "object": "Controls",
+      "name": "Remove",
+      "signature": "Controls.Remove(controlName)",
+      "description": "Removes a control from the Graphics Window.",
+      "parameters": [
+        {
+          "name": "controlName",
+          "description": "The name of the control that needs to be removed."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.Remove(button)",
+        "explanation": "Runs Controls.Remove with example values."
+      }
+    },
+    {
+      "id": "Controls.Move",
+      "object": "Controls",
+      "name": "Move",
+      "signature": "Controls.Move(control, x, y)",
+      "description": "Moves the control with the specified name to a new position.",
+      "parameters": [
+        {
+          "name": "control",
+          "description": "The name of the control to move."
+        },
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the new position."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the new position."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.Move(button, 40, 40)",
+        "explanation": "Runs Controls.Move with example values."
+      }
+    },
+    {
+      "id": "Controls.SetSize",
+      "object": "Controls",
+      "name": "SetSize",
+      "signature": "Controls.SetSize(control, width, height)",
+      "description": "Sets the size of the control.",
+      "parameters": [
+        {
+          "name": "control",
+          "description": "The name of the control to be resized."
+        },
+        {
+          "name": "width",
+          "description": "The width of the control."
+        },
+        {
+          "name": "height",
+          "description": "The height of the control."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.SetSize(button, 100, 60)",
+        "explanation": "Runs Controls.SetSize with example values."
+      }
+    },
+    {
+      "id": "Controls.HideControl",
+      "object": "Controls",
+      "name": "HideControl",
+      "signature": "Controls.HideControl(controlName)",
+      "description": "Hides an already added control.",
+      "parameters": [
+        {
+          "name": "controlName",
+          "description": "The name of the control."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.HideControl(button)",
+        "explanation": "Runs Controls.HideControl with example values."
+      }
+    },
+    {
+      "id": "Controls.ShowControl",
+      "object": "Controls",
+      "name": "ShowControl",
+      "signature": "Controls.ShowControl(controlName)",
+      "description": "Shows a previously hidden control.",
+      "parameters": [
+        {
+          "name": "controlName",
+          "description": "The name of the control. EventsControls.ButtonClickedRaises an event when any button control is clicked.Controls.TextTypedRaises an event when text is typed into any TextBox control."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "button = Controls.AddButton(\"Go\", 20, 20)\nControls.ShowControl(button)",
+        "explanation": "Runs Controls.ShowControl with example values."
+      }
+    },
+    {
+      "id": "Desktop.SetWallPaper",
+      "object": "Desktop",
+      "name": "SetWallPaper",
+      "signature": "Desktop.SetWallPaper(fileOrUrl)",
+      "description": "Sets the desktop wallpaper to the specified local image file.",
+      "parameters": [
+        {
+          "name": "fileOrUrl",
+          "description": "The filename or URL of the picture."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Desktop.SetWallPaper(\"C:\\Pictures\\wallpaper.jpg\")",
+        "explanation": "Runs Desktop.SetWallPaper with example values."
+      },
+      "support": "Available on Windows and GNOME/Cinnamon desktops with gsettings. Other desktops report an error on stderr."
+    },
+    {
+      "id": "File.ReadContents",
+      "object": "File",
+      "name": "ReadContents",
+      "signature": "File.ReadContents(filePath)",
+      "description": "Reads all text from a file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": "The entire contents of the file.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.WriteContents(path, \"Hello!\")\nresult = File.ReadContents(path)",
+        "explanation": "Runs File.ReadContents with example values."
+      }
+    },
+    {
+      "id": "File.WriteContents",
+      "object": "File",
+      "name": "WriteContents",
+      "signature": "File.WriteContents(filePath, contents)",
+      "description": "Writes text to a file, replacing its existing contents.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        },
+        {
+          "name": "contents",
+          "description": "The contents to write into the specified file."
+        }
+      ],
+      "returns": "\"SUCCESS\" if the operation succeeds, or \"FAILED\" if it fails.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.WriteContents(path, \"Hello!\")",
+        "explanation": "Runs File.WriteContents with example values."
+      }
+    },
+    {
+      "id": "File.ReadLine",
+      "object": "File",
+      "name": "ReadLine",
+      "signature": "File.ReadLine(filePath, lineNumber)",
+      "description": "Opens the specified file and reads the contents at the specified line number.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        },
+        {
+          "name": "lineNumber",
+          "description": "The line number of the text to be read."
+        }
+      ],
+      "returns": "The text at the specified line of the specified file.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.WriteContents(path, \"Hello!\")\nresult = File.ReadLine(path, 1)",
+        "explanation": "Runs File.ReadLine with example values."
+      }
+    },
+    {
+      "id": "File.WriteLine",
+      "object": "File",
+      "name": "WriteLine",
+      "signature": "File.WriteLine(filePath, lineNumber, contents)",
+      "description": "Writes text to a numbered line in a file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        },
+        {
+          "name": "lineNumber",
+          "description": "The line number of the text to write."
+        },
+        {
+          "name": "contents",
+          "description": "The text to write."
+        }
+      ],
+      "returns": "\"SUCCESS\" if the operation succeeds, or \"FAILED\" if it fails.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.WriteContents(path, \"Hello!\")\nresult = File.WriteLine(path, 1, \"Hello!\")",
+        "explanation": "Runs File.WriteLine with example values."
+      }
+    },
+    {
+      "id": "File.InsertLine",
+      "object": "File",
+      "name": "InsertLine",
+      "signature": "File.InsertLine(filePath, lineNumber, contents)",
+      "description": "Inserts text as a new numbered line in a file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        },
+        {
+          "name": "lineNumber",
+          "description": "The line number of the text to insert."
+        },
+        {
+          "name": "contents",
+          "description": "The contents to insert into the file."
+        }
+      ],
+      "returns": "\"SUCCESS\" if the operation succeeds, or \"FAILED\" if it fails.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.WriteContents(path, \"Hello!\")\nresult = File.InsertLine(path, 1, \"Hello!\")",
+        "explanation": "Runs File.InsertLine with example values."
+      }
+    },
+    {
+      "id": "File.AppendContents",
+      "object": "File",
+      "name": "AppendContents",
+      "signature": "File.AppendContents(filePath, contents)",
+      "description": "Adds text to the end of a file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        },
+        {
+          "name": "contents",
+          "description": "The contents to append to the end of the file."
+        }
+      ],
+      "returns": "\"SUCCESS\" if the operation succeeds, or \"FAILED\" if it fails.",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.AppendContents(path, \"Hello!\")",
+        "explanation": "Runs File.AppendContents with example values."
+      }
+    },
+    {
+      "id": "File.CopyFile",
+      "object": "File",
+      "name": "CopyFile",
+      "signature": "File.CopyFile(sourceFilePath, destinationFilePath)",
+      "description": "Copies a file to a new path.",
+      "parameters": [
+        {
+          "name": "sourceFilePath",
+          "description": "The path of the file to copy."
+        },
+        {
+          "name": "destinationFilePath",
+          "description": "The destination location or the file path."
+        }
+      ],
+      "returns": "If the operation was successful, this will return \"SUCCESS\". Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\ncopyPath = path + \".copy\"\nresult = File.CopyFile(path, copyPath)",
+        "explanation": "Runs File.CopyFile with example values."
+      }
+    },
+    {
+      "id": "File.DeleteFile",
+      "object": "File",
+      "name": "DeleteFile",
+      "signature": "File.DeleteFile(filePath)",
+      "description": "Deletes the specified file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": "If the operation was successful, this will return \"SUCCESS\". Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "path = File.GetTemporaryFilePath()\nresult = File.DeleteFile(path)",
+        "explanation": "Runs File.DeleteFile with example values."
+      }
+    },
+    {
+      "id": "File.CreateDirectory",
+      "object": "File",
+      "name": "CreateDirectory",
+      "signature": "File.CreateDirectory(directoryPath)",
+      "description": "Creates the specified directory.",
+      "parameters": [
+        {
+          "name": "directoryPath",
+          "description": "The full path of the directory to be created."
+        }
+      ],
+      "returns": "If the operation was successful, this will return \"SUCCESS\". Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "folder = File.GetTemporaryFilePath() + \"_folder\"\nstatus = File.CreateDirectory(folder)\nresult = File.CreateDirectory(folder)",
+        "explanation": "Runs File.CreateDirectory with example values."
+      }
+    },
+    {
+      "id": "File.DeleteDirectory",
+      "object": "File",
+      "name": "DeleteDirectory",
+      "signature": "File.DeleteDirectory(directoryPath)",
+      "description": "Deletes the specified directory.",
+      "parameters": [
+        {
+          "name": "directoryPath",
+          "description": "The full path of the directory to be deleted."
+        }
+      ],
+      "returns": "If the operation was successful, this will return \"SUCCESS\". Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "folder = File.GetTemporaryFilePath() + \"_folder\"\nstatus = File.CreateDirectory(folder)\nresult = File.DeleteDirectory(folder)",
+        "explanation": "Runs File.DeleteDirectory with example values."
+      },
+      "support": "Deletes the directory and its descendants. Symbolic links are not followed."
+    },
+    {
+      "id": "File.GetFiles",
+      "object": "File",
+      "name": "GetFiles",
+      "signature": "File.GetFiles(directoryPath)",
+      "description": "Gets the path of all the files in the specified directory path.",
+      "parameters": [
+        {
+          "name": "directoryPath",
+          "description": "The directory to look for files."
+        }
+      ],
+      "returns": "If the operation was successful, this will return the files as an array. Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "folder = File.GetTemporaryFilePath() + \"_folder\"\nstatus = File.CreateDirectory(folder)\nresult = File.GetFiles(folder)",
+        "explanation": "Runs File.GetFiles with example values."
+      }
+    },
+    {
+      "id": "File.GetDirectories",
+      "object": "File",
+      "name": "GetDirectories",
+      "signature": "File.GetDirectories(directoryPath)",
+      "description": "Gets the path of all the directories in the specified directory path.",
+      "parameters": [
+        {
+          "name": "directoryPath",
+          "description": "The directory to look for subdirectories."
+        }
+      ],
+      "returns": "If the operation was successful, this will return the list of directories as an array. Otherwise, it will return \"FAILED\".",
+      "example": {
+        "code": "folder = File.GetTemporaryFilePath() + \"_folder\"\nstatus = File.CreateDirectory(folder)\nresult = File.GetDirectories(folder)",
+        "explanation": "Runs File.GetDirectories with example values."
+      }
+    },
+    {
+      "id": "File.GetTemporaryFilePath",
+      "object": "File",
+      "name": "GetTemporaryFilePath",
+      "signature": "File.GetTemporaryFilePath()",
+      "description": "Creates a temporary file and returns its path.",
+      "parameters": [],
+      "returns": "The full file path of the temporary file.",
+      "example": {
+        "code": "result = File.GetTemporaryFilePath()",
+        "explanation": "Runs File.GetTemporaryFilePath with example values."
+      }
+    },
+    {
+      "id": "File.GetSettingsFilePath",
+      "object": "File",
+      "name": "GetSettingsFilePath",
+      "signature": "File.GetSettingsFilePath()",
+      "description": "Returns a settings file path for the current program.",
+      "parameters": [],
+      "returns": "The full path of the settings file specific for this program.",
+      "example": {
+        "code": "result = File.GetSettingsFilePath()",
+        "explanation": "Runs File.GetSettingsFilePath with example values."
+      },
+      "support": "Uses APPDATA, XDG_CONFIG_HOME or HOME with a file name based on the program executable. Does not create the settings file."
+    },
+    {
+      "id": "GraphicsWindow.Show",
+      "object": "GraphicsWindow",
+      "name": "Show",
+      "signature": "GraphicsWindow.Show()",
+      "description": "Shows the Graphics window to enable interactions with it.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.Show()",
+        "explanation": "Runs GraphicsWindow.Show with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Hide",
+      "object": "GraphicsWindow",
+      "name": "Hide",
+      "signature": "GraphicsWindow.Hide()",
+      "description": "Hides the Graphics window.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.Hide()",
+        "explanation": "Runs GraphicsWindow.Hide with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawRectangle",
+      "object": "GraphicsWindow",
+      "name": "DrawRectangle",
+      "signature": "GraphicsWindow.DrawRectangle(x, y, width, height)",
+      "description": "Draws a rectangle on the screen using the selected Pen.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the rectangle."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the rectangle."
+        },
+        {
+          "name": "width",
+          "description": "The width of the rectangle."
+        },
+        {
+          "name": "height",
+          "description": "The height of the rectangle."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawRectangle(40, 40, 100, 60)",
+        "explanation": "Runs GraphicsWindow.DrawRectangle with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FillRectangle",
+      "object": "GraphicsWindow",
+      "name": "FillRectangle",
+      "signature": "GraphicsWindow.FillRectangle(x, y, width, height)",
+      "description": "Fills a rectangle on the screen using the selected Brush.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the rectangle."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the rectangle."
+        },
+        {
+          "name": "width",
+          "description": "The width of the rectangle."
+        },
+        {
+          "name": "height",
+          "description": "The height of the rectangle."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.FillRectangle(40, 40, 100, 60)",
+        "explanation": "Runs GraphicsWindow.FillRectangle with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawEllipse",
+      "object": "GraphicsWindow",
+      "name": "DrawEllipse",
+      "signature": "GraphicsWindow.DrawEllipse(x, y, width, height)",
+      "description": "Draws an ellipse on the screen using the selected Pen.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the ellipse."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the ellipse."
+        },
+        {
+          "name": "width",
+          "description": "The width of the ellipse."
+        },
+        {
+          "name": "height",
+          "description": "The height of the ellipse."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawEllipse(40, 40, 100, 60)",
+        "explanation": "Runs GraphicsWindow.DrawEllipse with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FillEllipse",
+      "object": "GraphicsWindow",
+      "name": "FillEllipse",
+      "signature": "GraphicsWindow.FillEllipse(x, y, width, height)",
+      "description": "Fills an ellipse on the screen using the selected Brush.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the ellipse."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the ellipse."
+        },
+        {
+          "name": "width",
+          "description": "The width of the ellipse."
+        },
+        {
+          "name": "height",
+          "description": "The height of the ellipse."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.FillEllipse(40, 40, 100, 60)",
+        "explanation": "Runs GraphicsWindow.FillEllipse with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawTriangle",
+      "object": "GraphicsWindow",
+      "name": "DrawTriangle",
+      "signature": "GraphicsWindow.DrawTriangle(x1, y1, x2, y2, x3, y3)",
+      "description": "Draws a triangle on the screen using the selected pen.",
+      "parameters": [
+        {
+          "name": "x1",
+          "description": "The x co-ordinate of the first point."
+        },
+        {
+          "name": "y1",
+          "description": "The y co-ordinate of the first point."
+        },
+        {
+          "name": "x2",
+          "description": "The x co-ordinate of the second point."
+        },
+        {
+          "name": "y2",
+          "description": "The y co-ordinate of the second point."
+        },
+        {
+          "name": "x3",
+          "description": "The x co-ordinate of the third point."
+        },
+        {
+          "name": "y3",
+          "description": "The y co-ordinate of the third point."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawTriangle(10, 10, 100, 10, 50, 80)",
+        "explanation": "Runs GraphicsWindow.DrawTriangle with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FillTriangle",
+      "object": "GraphicsWindow",
+      "name": "FillTriangle",
+      "signature": "GraphicsWindow.FillTriangle(x1, y1, x2, y2, x3, y3)",
+      "description": "Draws and fills a triangle on the screen using the selected brush.",
+      "parameters": [
+        {
+          "name": "x1",
+          "description": "The x co-ordinate of the first point."
+        },
+        {
+          "name": "y1",
+          "description": "The y co-ordinate of the first point."
+        },
+        {
+          "name": "x2",
+          "description": "The x co-ordinate of the second point."
+        },
+        {
+          "name": "y2",
+          "description": "The y co-ordinate of the second point."
+        },
+        {
+          "name": "x3",
+          "description": "The x co-ordinate of the third point."
+        },
+        {
+          "name": "y3",
+          "description": "The y co-ordinate of the third point."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.FillTriangle(10, 10, 100, 10, 50, 80)",
+        "explanation": "Runs GraphicsWindow.FillTriangle with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawLine",
+      "object": "GraphicsWindow",
+      "name": "DrawLine",
+      "signature": "GraphicsWindow.DrawLine(x1, y1, x2, y2)",
+      "description": "Draws a line from one point to another.",
+      "parameters": [
+        {
+          "name": "x1",
+          "description": "The x co-ordinate of the first point."
+        },
+        {
+          "name": "y1",
+          "description": "The y co-ordinate of the first point."
+        },
+        {
+          "name": "x2",
+          "description": "The x co-ordinate of the second point."
+        },
+        {
+          "name": "y2",
+          "description": "The y co-ordinate of the second point."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawLine(10, 10, 100, 10)",
+        "explanation": "Runs GraphicsWindow.DrawLine with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawText",
+      "object": "GraphicsWindow",
+      "name": "DrawText",
+      "signature": "GraphicsWindow.DrawText(x, y, text)",
+      "description": "Draws a line of text on the screen at the specified location.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the text start point."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the text start point."
+        },
+        {
+          "name": "text",
+          "description": "The text to draw"
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawText(40, 40, \"Hello world\")",
+        "explanation": "Runs GraphicsWindow.DrawText with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawBoundText",
+      "object": "GraphicsWindow",
+      "name": "DrawBoundText",
+      "signature": "GraphicsWindow.DrawBoundText(x, y, width, text)",
+      "description": "Draws a line of text on the screen at the specified location.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the text start point."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the text start point."
+        },
+        {
+          "name": "width",
+          "description": "The maximum available width. This parameter helps define when the text should wrap."
+        },
+        {
+          "name": "text",
+          "description": "The text to draw."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.DrawBoundText(40, 40, 100, \"Hello world\")",
+        "explanation": "Runs GraphicsWindow.DrawBoundText with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawResizedImage",
+      "object": "GraphicsWindow",
+      "name": "DrawResizedImage",
+      "signature": "GraphicsWindow.DrawResizedImage(imageName, x, y, width, height)",
+      "description": "Draws the specified image from memory on to the screen, in the specified size.",
+      "parameters": [
+        {
+          "name": "imageName",
+          "description": "The name of the image to draw"
+        },
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the point to draw the image at."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the point to draw the image at."
+        },
+        {
+          "name": "width",
+          "description": "The width to draw the image."
+        },
+        {
+          "name": "height",
+          "description": "The height to draw the image."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "picture = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")\nGraphicsWindow.DrawResizedImage(picture, 40, 40, 100, 60)",
+        "explanation": "Runs GraphicsWindow.DrawResizedImage with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.DrawImage",
+      "object": "GraphicsWindow",
+      "name": "DrawImage",
+      "signature": "GraphicsWindow.DrawImage(imageName, x, y)",
+      "description": "Draws the specified image from memory on to the screen.",
+      "parameters": [
+        {
+          "name": "imageName",
+          "description": "The name of the image to draw."
+        },
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the point to draw the image at."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the point to draw the image at."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "picture = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")\nGraphicsWindow.DrawImage(picture, 40, 40)",
+        "explanation": "Runs GraphicsWindow.DrawImage with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.SetPixel",
+      "object": "GraphicsWindow",
+      "name": "SetPixel",
+      "signature": "GraphicsWindow.SetPixel(x, y, color)",
+      "description": "Draws the pixel specified by the x and y co-ordinates using the specified color.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the pixel."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the pixel."
+        },
+        {
+          "name": "color",
+          "description": "The color of the pixel to set."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.SetPixel(40, 40, \"Blue\")",
+        "explanation": "Runs GraphicsWindow.SetPixel with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.GetPixel",
+      "object": "GraphicsWindow",
+      "name": "GetPixel",
+      "signature": "GraphicsWindow.GetPixel(x, y)",
+      "description": "Gets the color of the pixel at the specified x and y co-ordinates.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the pixel."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the pixel."
+        }
+      ],
+      "returns": "The color of the pixel.",
+      "example": {
+        "code": "result = GraphicsWindow.GetPixel(40, 40)",
+        "explanation": "Runs GraphicsWindow.GetPixel with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.GetRandomColor",
+      "object": "GraphicsWindow",
+      "name": "GetRandomColor",
+      "signature": "GraphicsWindow.GetRandomColor()",
+      "description": "Gets a valid random color.",
+      "parameters": [],
+      "returns": "A valid random color.",
+      "example": {
+        "code": "result = GraphicsWindow.GetRandomColor()",
+        "explanation": "Runs GraphicsWindow.GetRandomColor with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.GetColorFromRGB",
+      "object": "GraphicsWindow",
+      "name": "GetColorFromRGB",
+      "signature": "GraphicsWindow.GetColorFromRGB(red, green, blue)",
+      "description": "Constructs a color given the Red, Green and Blue values.",
+      "parameters": [
+        {
+          "name": "red",
+          "description": "The red component of the Color (0-255)."
+        },
+        {
+          "name": "green",
+          "description": "The green component of the color (0-255)."
+        },
+        {
+          "name": "blue",
+          "description": "The blue component of the color (0-255)."
+        }
+      ],
+      "returns": "Returns a color that can be used to set the brush or pen color.",
+      "example": {
+        "code": "result = GraphicsWindow.GetColorFromRGB(255, 100, 50)",
+        "explanation": "Runs GraphicsWindow.GetColorFromRGB with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Clear",
+      "object": "GraphicsWindow",
+      "name": "Clear",
+      "signature": "GraphicsWindow.Clear()",
+      "description": "Clears the window.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.Clear()",
+        "explanation": "Runs GraphicsWindow.Clear with example values."
+      }
+    },
+    {
+      "id": "GraphicsWindow.ShowMessage",
+      "object": "GraphicsWindow",
+      "name": "ShowMessage",
+      "signature": "GraphicsWindow.ShowMessage(text, title)",
+      "description": "Displays a message box to the user.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The text to be displayed on the message box."
+        },
+        {
+          "name": "title",
+          "description": "The title for the message box. EventsGraphicsWindow.KeyDownRaises an event when a key is pressed down on the keyboard.GraphicsWindow.KeyUpRaises an event when a key is released on the keyboard.GraphicsWindow.MouseDownRaises an event when the mouse button is clicked down.GraphicsWindow.MouseUpRaises an event when the mouse button is released.GraphicsWindow.MouseMoveRaises an event when the mouse is moved around.GraphicsWindow.TextInputRaises an event when text is entered on the GraphicsWindow."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "GraphicsWindow.ShowMessage(\"Hello world\", \"Hello\")",
+        "explanation": "Runs GraphicsWindow.ShowMessage with example values."
+      }
+    },
+    {
+      "id": "ImageList.LoadImage",
+      "object": "ImageList",
+      "name": "LoadImage",
+      "signature": "ImageList.LoadImage(fileNameOrUrl)",
+      "description": "Loads an image from a file or the Internet into memory.",
+      "parameters": [
+        {
+          "name": "fileNameOrUrl",
+          "description": "The file name to load the image from. This could be a local file or a URL to the Internet location."
+        }
+      ],
+      "returns": "Returns the name of the image that was loaded.",
+      "example": {
+        "code": "result = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")",
+        "explanation": "Runs ImageList.LoadImage with example values."
+      }
+    },
+    {
+      "id": "ImageList.GetWidthOfImage",
+      "object": "ImageList",
+      "name": "GetWidthOfImage",
+      "signature": "ImageList.GetWidthOfImage(imageName)",
+      "description": "Gets the width of the stored image.",
+      "parameters": [
+        {
+          "name": "imageName",
+          "description": "The name of the image in memory."
+        }
+      ],
+      "returns": "The width of the specified image.",
+      "example": {
+        "code": "picture = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")\nresult = ImageList.GetWidthOfImage(picture)",
+        "explanation": "Runs ImageList.GetWidthOfImage with example values."
+      }
+    },
+    {
+      "id": "ImageList.GetHeightOfImage",
+      "object": "ImageList",
+      "name": "GetHeightOfImage",
+      "signature": "ImageList.GetHeightOfImage(imageName)",
+      "description": "Gets the height of the stored image.",
+      "parameters": [
+        {
+          "name": "imageName",
+          "description": "The name of the image in memory."
+        }
+      ],
+      "returns": "The height of the specified image.",
+      "example": {
+        "code": "picture = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")\nresult = ImageList.GetHeightOfImage(picture)",
+        "explanation": "Runs ImageList.GetHeightOfImage with example values."
+      }
+    },
+    {
+      "id": "Math.Abs",
+      "object": "Math",
+      "name": "Abs",
+      "signature": "Math.Abs(number)",
+      "description": "Gets the absolute value of the given number. For example, -32.233 will return 32.233.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number to get the absolute value for."
+        }
+      ],
+      "returns": "The absolute value of the given number.",
+      "example": {
+        "code": "result = Math.Abs(4)",
+        "explanation": "Runs Math.Abs with example values."
+      }
+    },
+    {
+      "id": "Math.Ceiling",
+      "object": "Math",
+      "name": "Ceiling",
+      "signature": "Math.Ceiling(number)",
+      "description": "Rounds a number up to the next whole number, or keeps it if it is already whole.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose ceiling is required."
+        }
+      ],
+      "returns": "The ceiling value of the given number.",
+      "example": {
+        "code": "result = Math.Ceiling(4)",
+        "explanation": "Runs Math.Ceiling with example values."
+      }
+    },
+    {
+      "id": "Math.Floor",
+      "object": "Math",
+      "name": "Floor",
+      "signature": "Math.Floor(number)",
+      "description": "Rounds a number down to the previous whole number, or keeps it if it is already whole.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose floor value is required."
+        }
+      ],
+      "returns": "The floor value of the given number.",
+      "example": {
+        "code": "result = Math.Floor(4)",
+        "explanation": "Runs Math.Floor with example values."
+      }
+    },
+    {
+      "id": "Math.NaturalLog",
+      "object": "Math",
+      "name": "NaturalLog",
+      "signature": "Math.NaturalLog(number)",
+      "description": "Gets the natural logarithm value of the given number.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose natural logarithm value is required."
+        }
+      ],
+      "returns": "The natural log value of the given number.",
+      "example": {
+        "code": "result = Math.NaturalLog(4)",
+        "explanation": "Runs Math.NaturalLog with example values."
+      }
+    },
+    {
+      "id": "Math.Log",
+      "object": "Math",
+      "name": "Log",
+      "signature": "Math.Log(number)",
+      "description": "Gets the logarithm (base 10) value of the given number.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose logarithm value is required"
+        }
+      ],
+      "returns": "The log value of the given number",
+      "example": {
+        "code": "result = Math.Log(4)",
+        "explanation": "Runs Math.Log with example values."
+      }
+    },
+    {
+      "id": "Math.Cos",
+      "object": "Math",
+      "name": "Cos",
+      "signature": "Math.Cos(angle)",
+      "description": "Gets the cosine of the given angle in radians.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in radians."
+        }
+      ],
+      "returns": "The cosine of the given angle.",
+      "example": {
+        "code": "result = Math.Cos(1)",
+        "explanation": "Runs Math.Cos with example values."
+      }
+    },
+    {
+      "id": "Math.Sin",
+      "object": "Math",
+      "name": "Sin",
+      "signature": "Math.Sin(angle)",
+      "description": "Gets the sine of the given angle in radians.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in radians."
+        }
+      ],
+      "returns": "The sine of the given angle",
+      "example": {
+        "code": "result = Math.Sin(1)",
+        "explanation": "Runs Math.Sin with example values."
+      }
+    },
+    {
+      "id": "Math.Tan",
+      "object": "Math",
+      "name": "Tan",
+      "signature": "Math.Tan(angle)",
+      "description": "Gets the tangent of the given angle in radians.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in radians."
+        }
+      ],
+      "returns": "The tangent of the given angle.",
+      "example": {
+        "code": "result = Math.Tan(1)",
+        "explanation": "Runs Math.Tan with example values."
+      }
+    },
+    {
+      "id": "Math.ArcSin",
+      "object": "Math",
+      "name": "ArcSin",
+      "signature": "Math.ArcSin(sinValue)",
+      "description": "Gets the angle in radians, given the sin value.",
+      "parameters": [
+        {
+          "name": "sinValue",
+          "description": "The sine value whose angle is needed."
+        }
+      ],
+      "returns": "The angle (in radians) for the given sine Value.",
+      "example": {
+        "code": "result = Math.ArcSin(0.5)",
+        "explanation": "Runs Math.ArcSin with example values."
+      }
+    },
+    {
+      "id": "Math.ArcCos",
+      "object": "Math",
+      "name": "ArcCos",
+      "signature": "Math.ArcCos(cosValue)",
+      "description": "Gets the angle in radians, given the cosine value.",
+      "parameters": [
+        {
+          "name": "cosValue",
+          "description": "The cosine value whose angle is needed."
+        }
+      ],
+      "returns": "The angle (in radians) for the given cosine Value.",
+      "example": {
+        "code": "result = Math.ArcCos(0.5)",
+        "explanation": "Runs Math.ArcCos with example values."
+      }
+    },
+    {
+      "id": "Math.ArcTan",
+      "object": "Math",
+      "name": "ArcTan",
+      "signature": "Math.ArcTan(tanValue)",
+      "description": "Gets the angle in radians, given the tangent value.",
+      "parameters": [
+        {
+          "name": "tanValue",
+          "description": "The tangent value whose angle is needed."
+        }
+      ],
+      "returns": "The angle (in radians) for the given tangent Value.",
+      "example": {
+        "code": "result = Math.ArcTan(1)",
+        "explanation": "Runs Math.ArcTan with example values."
+      }
+    },
+    {
+      "id": "Math.GetDegrees",
+      "object": "Math",
+      "name": "GetDegrees",
+      "signature": "Math.GetDegrees(angle)",
+      "description": "Converts a given angle in radians to degrees.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in radians."
+        }
+      ],
+      "returns": "The converted angle in degrees.",
+      "example": {
+        "code": "result = Math.GetDegrees(1)",
+        "explanation": "Runs Math.GetDegrees with example values."
+      }
+    },
+    {
+      "id": "Math.GetRadians",
+      "object": "Math",
+      "name": "GetRadians",
+      "signature": "Math.GetRadians(angle)",
+      "description": "Converts a given angle in degrees to radians.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in degrees."
+        }
+      ],
+      "returns": "The converted angle in radians.",
+      "example": {
+        "code": "result = Math.GetRadians(1)",
+        "explanation": "Runs Math.GetRadians with example values."
+      }
+    },
+    {
+      "id": "Math.SquareRoot",
+      "object": "Math",
+      "name": "SquareRoot",
+      "signature": "Math.SquareRoot(number)",
+      "description": "Gets the square root of a given number.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose square root value is needed."
+        }
+      ],
+      "returns": "The square root value of the given number.",
+      "example": {
+        "code": "result = Math.SquareRoot(4)",
+        "explanation": "Runs Math.SquareRoot with example values."
+      }
+    },
+    {
+      "id": "Math.Power",
+      "object": "Math",
+      "name": "Power",
+      "signature": "Math.Power(baseNumber, exponent)",
+      "description": "Raises the base number to the specified power.",
+      "parameters": [
+        {
+          "name": "baseNumber",
+          "description": "The number to be raised to the exponent power."
+        },
+        {
+          "name": "exponent",
+          "description": "The power to raise the base number."
+        }
+      ],
+      "returns": "The base number raised to the specified exponent.",
+      "example": {
+        "code": "result = Math.Power(2, 3)",
+        "explanation": "Runs Math.Power with example values."
+      }
+    },
+    {
+      "id": "Math.Round",
+      "object": "Math",
+      "name": "Round",
+      "signature": "Math.Round(number)",
+      "description": "Rounds a given number to the nearest integer. For example 32.233 will be rounded to 32.0 while 32.566 will be rounded to 33.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The number whose approximation is required."
+        }
+      ],
+      "returns": "The rounded value of the given number.",
+      "example": {
+        "code": "result = Math.Round(4)",
+        "explanation": "Runs Math.Round with example values."
+      }
+    },
+    {
+      "id": "Math.Max",
+      "object": "Math",
+      "name": "Max",
+      "signature": "Math.Max(number1, number2)",
+      "description": "Compares two numbers and returns the greater of the two.",
+      "parameters": [
+        {
+          "name": "number1",
+          "description": "The first of the two numbers to compare."
+        },
+        {
+          "name": "number2",
+          "description": "The second of the two numbers to compare."
+        }
+      ],
+      "returns": "The greater value of the two numbers.",
+      "example": {
+        "code": "result = Math.Max(4, 7)",
+        "explanation": "Runs Math.Max with example values."
+      }
+    },
+    {
+      "id": "Math.Min",
+      "object": "Math",
+      "name": "Min",
+      "signature": "Math.Min(number1, number2)",
+      "description": "Compares two numbers and returns the smaller of the two.",
+      "parameters": [
+        {
+          "name": "number1",
+          "description": "The first of the two numbers to compare."
+        },
+        {
+          "name": "number2",
+          "description": "The second of the two numbers to compare."
+        }
+      ],
+      "returns": "The smaller value of the two numbers.",
+      "example": {
+        "code": "result = Math.Min(4, 7)",
+        "explanation": "Runs Math.Min with example values."
+      }
+    },
+    {
+      "id": "Math.Remainder",
+      "object": "Math",
+      "name": "Remainder",
+      "signature": "Math.Remainder(dividend, divisor)",
+      "description": "Divides the first number by the second and returns the remainder.",
+      "parameters": [
+        {
+          "name": "dividend",
+          "description": "The number to divide."
+        },
+        {
+          "name": "divisor",
+          "description": "The number that divides."
+        }
+      ],
+      "returns": "The remainder after the division.",
+      "example": {
+        "code": "result = Math.Remainder(17, 5)",
+        "explanation": "Runs Math.Remainder with example values."
+      }
+    },
+    {
+      "id": "Math.GetRandomNumber",
+      "object": "Math",
+      "name": "GetRandomNumber",
+      "signature": "Math.GetRandomNumber(maxNumber)",
+      "description": "Gets a random number between 1 and the specified maxNumber (inclusive).",
+      "parameters": [
+        {
+          "name": "maxNumber",
+          "description": "The maximum number for the requested random value."
+        }
+      ],
+      "returns": "A Random number that is less than or equal to the specified max.",
+      "example": {
+        "code": "result = Math.GetRandomNumber(10)",
+        "explanation": "Runs Math.GetRandomNumber with example values."
+      }
+    },
+    {
+      "id": "Math.DoubleToDecimal",
+      "object": "Math",
+      "name": "DoubleToDecimal",
+      "signature": "Math.DoubleToDecimal(number)",
+      "description": "Converts a double-precision number to a decimal value; this is a low-level helper that may not be callable from Small Basic programs.",
+      "parameters": [
+        {
+          "name": "number",
+          "description": "The input number"
+        }
+      ],
+      "returns": "The output number",
+      "example": {
+        "code": "result = Math.DoubleToDecimal(4)",
+        "explanation": "Runs Math.DoubleToDecimal with example values."
+      },
+      "support": "Slim Basic uses IEEE 754 double precision numbers throughout. This converts the input to a number; it does not introduce a separate decimal type."
+    },
+    {
+      "id": "Mouse.HideCursor",
+      "object": "Mouse",
+      "name": "HideCursor",
+      "signature": "Mouse.HideCursor()",
+      "description": "Hides the mouse cursor on the screen.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Mouse.HideCursor()",
+        "explanation": "Runs Mouse.HideCursor with example values."
+      }
+    },
+    {
+      "id": "Mouse.ShowCursor",
+      "object": "Mouse",
+      "name": "ShowCursor",
+      "signature": "Mouse.ShowCursor()",
+      "description": "Shows the mouse cursors on the screen.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Mouse.ShowCursor()",
+        "explanation": "Runs Mouse.ShowCursor with example values."
+      }
+    },
+    {
+      "id": "Network.DownloadFile",
+      "object": "Network",
+      "name": "DownloadFile",
+      "signature": "Network.DownloadFile(url)",
+      "description": "Downloads a file from the network to a local temporary file.",
+      "parameters": [
+        {
+          "name": "url",
+          "description": "The URL of the file on the network."
+        }
+      ],
+      "returns": "A local file name that the remote file was downloaded as.",
+      "example": {
+        "code": "result = Network.DownloadFile(\"https://example.com/\")",
+        "explanation": "Runs Network.DownloadFile with example values."
+      },
+      "support": "HTTP/HTTPS only, including redirects. Requires libcurl; TLS certificates are verified. Maximum download 32 MiB, timeout 15 seconds. Returns empty text on failure. The caller may delete the downloaded temporary file."
+    },
+    {
+      "id": "Network.GetWebPageContents",
+      "object": "Network",
+      "name": "GetWebPageContents",
+      "signature": "Network.GetWebPageContents(url)",
+      "description": "Gets the contents of a specified web page.",
+      "parameters": [
+        {
+          "name": "url",
+          "description": "The URL of the web page"
+        }
+      ],
+      "returns": "The contents of the specified web page.",
+      "example": {
+        "code": "result = Network.GetWebPageContents(\"https://example.com/\")",
+        "explanation": "Runs Network.GetWebPageContents with example values."
+      },
+      "support": "HTTP/HTTPS only. Requires libcurl. Maximum response 32 MiB, timeout 15 seconds. Returns empty text on failure."
+    },
+    {
+      "id": "Program.Delay",
+      "object": "Program",
+      "name": "Delay",
+      "signature": "Program.Delay(milliSeconds)",
+      "description": "Delays program execution by the specified amount of MilliSeconds.",
+      "parameters": [
+        {
+          "name": "milliSeconds",
+          "description": "The amount of delay."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Program.Delay(1000)",
+        "explanation": "Runs Program.Delay with example values."
+      }
+    },
+    {
+      "id": "Program.End",
+      "object": "Program",
+      "name": "End",
+      "signature": "Program.End()",
+      "description": "Ends the program.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Program.End()",
+        "explanation": "Runs Program.End with example values."
+      }
+    },
+    {
+      "id": "Program.GetArgument",
+      "object": "Program",
+      "name": "GetArgument",
+      "signature": "Program.GetArgument(index)",
+      "description": "Gets one command-line argument by its position.",
+      "parameters": [
+        {
+          "name": "index",
+          "description": "The argument position, starting at 1."
+        }
+      ],
+      "returns": "The command-line argument at the specified index.",
+      "example": {
+        "code": "result = Program.GetArgument(1)",
+        "explanation": "Runs Program.GetArgument with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddRectangle",
+      "object": "Shapes",
+      "name": "AddRectangle",
+      "signature": "Shapes.AddRectangle(width, height)",
+      "description": "Adds a rectangle shape with the specified width and height.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "The width of the rectangle shape."
+        },
+        {
+          "name": "height",
+          "description": "The height of the rectangle shape."
+        }
+      ],
+      "returns": "The Rectangle shape that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Shapes.AddRectangle(100, 60)",
+        "explanation": "Runs Shapes.AddRectangle with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddEllipse",
+      "object": "Shapes",
+      "name": "AddEllipse",
+      "signature": "Shapes.AddEllipse(width, height)",
+      "description": "Adds an ellipse shape with the specified width and height.",
+      "parameters": [
+        {
+          "name": "width",
+          "description": "The width of the ellipse shape."
+        },
+        {
+          "name": "height",
+          "description": "The height of the ellipse shape."
+        }
+      ],
+      "returns": "The Ellipse shape that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Shapes.AddEllipse(100, 60)",
+        "explanation": "Runs Shapes.AddEllipse with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddTriangle",
+      "object": "Shapes",
+      "name": "AddTriangle",
+      "signature": "Shapes.AddTriangle(x1, y1, x2, y2, x3, y3)",
+      "description": "Adds a triangle shape represented by the specified points.",
+      "parameters": [
+        {
+          "name": "x1",
+          "description": "The x co-ordinate of the first point."
+        },
+        {
+          "name": "y1",
+          "description": "The y co-ordinate of the first point."
+        },
+        {
+          "name": "x2",
+          "description": "The x co-ordinate of the second point."
+        },
+        {
+          "name": "y2",
+          "description": "The y co-ordinate of the second point."
+        },
+        {
+          "name": "x3",
+          "description": "The x co-ordinate of the third point."
+        },
+        {
+          "name": "y3",
+          "description": "The y co-ordinate of the third point."
+        }
+      ],
+      "returns": "The Triangle shape that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Shapes.AddTriangle(10, 10, 100, 10, 50, 80)",
+        "explanation": "Runs Shapes.AddTriangle with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddLine",
+      "object": "Shapes",
+      "name": "AddLine",
+      "signature": "Shapes.AddLine(x1, y1, x2, y2)",
+      "description": "Adds a line between the specified points.",
+      "parameters": [
+        {
+          "name": "x1",
+          "description": "The x co-ordinate of the first point."
+        },
+        {
+          "name": "y1",
+          "description": "The y co-ordinate of the first point."
+        },
+        {
+          "name": "x2",
+          "description": "The x co-ordinate of the second point."
+        },
+        {
+          "name": "y2",
+          "description": "The y co-ordinate of the second point."
+        }
+      ],
+      "returns": "The line that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Shapes.AddLine(10, 10, 100, 10)",
+        "explanation": "Runs Shapes.AddLine with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddImage",
+      "object": "Shapes",
+      "name": "AddImage",
+      "signature": "Shapes.AddImage(imageName)",
+      "description": "Adds an image as a shape that can be moved, animated or rotated.",
+      "parameters": [
+        {
+          "name": "imageName",
+          "description": "The name of the image to draw."
+        }
+      ],
+      "returns": "The image that was just added to the Graphics Window.",
+      "example": {
+        "code": "picture = ImageList.LoadImage(\"C:\\Pictures\\photo.png\")\nresult = Shapes.AddImage(picture)",
+        "explanation": "Runs Shapes.AddImage with example values."
+      }
+    },
+    {
+      "id": "Shapes.AddText",
+      "object": "Shapes",
+      "name": "AddText",
+      "signature": "Shapes.AddText(text)",
+      "description": "Adds some text as a shape that can be moved, animated or rotated.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The text to add."
+        }
+      ],
+      "returns": "The text shape that was just added to the Graphics Window.",
+      "example": {
+        "code": "result = Shapes.AddText(\"Hello world\")",
+        "explanation": "Runs Shapes.AddText with example values."
+      }
+    },
+    {
+      "id": "Shapes.SetText",
+      "object": "Shapes",
+      "name": "SetText",
+      "signature": "Shapes.SetText(shapeName, text)",
+      "description": "Sets the text of a text shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the text shape."
+        },
+        {
+          "name": "text",
+          "description": "The new text value to set."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.SetText(shape, \"Hello world\")",
+        "explanation": "Runs Shapes.SetText with example values."
+      }
+    },
+    {
+      "id": "Shapes.Remove",
+      "object": "Shapes",
+      "name": "Remove",
+      "signature": "Shapes.Remove(shapeName)",
+      "description": "Removes a shape from the Graphics Window.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape that needs to be removed."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.Remove(shape)",
+        "explanation": "Runs Shapes.Remove with example values."
+      }
+    },
+    {
+      "id": "Shapes.Move",
+      "object": "Shapes",
+      "name": "Move",
+      "signature": "Shapes.Move(shapeName, x, y)",
+      "description": "Moves the shape with the specified name to a new position.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape to move."
+        },
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the new position."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the new position."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.Move(shape, 40, 40)",
+        "explanation": "Runs Shapes.Move with example values."
+      }
+    },
+    {
+      "id": "Shapes.Rotate",
+      "object": "Shapes",
+      "name": "Rotate",
+      "signature": "Shapes.Rotate(shapeName, angle)",
+      "description": "Rotates the shape with the specified name to the specified angle.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape to rotate."
+        },
+        {
+          "name": "angle",
+          "description": "The angle in degrees."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.Rotate(shape, 1)",
+        "explanation": "Runs Shapes.Rotate with example values."
+      }
+    },
+    {
+      "id": "Shapes.Zoom",
+      "object": "Shapes",
+      "name": "Zoom",
+      "signature": "Shapes.Zoom(shapeName, scaleX, scaleY)",
+      "description": "Scales the shape using the specified zoom levels. Minimum is 0.1 and maximum is 20.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape to zoom."
+        },
+        {
+          "name": "scaleX",
+          "description": "The x-axis zoom level."
+        },
+        {
+          "name": "scaleY",
+          "description": "The y-axis zoom level."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.Zoom(shape, 2, 2)",
+        "explanation": "Runs Shapes.Zoom with example values."
+      }
+    },
+    {
+      "id": "Shapes.Animate",
+      "object": "Shapes",
+      "name": "Animate",
+      "signature": "Shapes.Animate(shapeName, x, y, duration)",
+      "description": "Animates a shape with the specified name to a new position.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape to move."
+        },
+        {
+          "name": "x",
+          "description": "The x co-ordinate of the new position."
+        },
+        {
+          "name": "y",
+          "description": "The y co-ordinate of the new position."
+        },
+        {
+          "name": "duration",
+          "description": "The time for the animation, in milliseconds."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.Animate(shape, 40, 40, 1000)",
+        "explanation": "Runs Shapes.Animate with example values."
+      }
+    },
+    {
+      "id": "Shapes.GetLeft",
+      "object": "Shapes",
+      "name": "GetLeft",
+      "signature": "Shapes.GetLeft(shapeName)",
+      "description": "Gets the left co-ordinate of the specified shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        }
+      ],
+      "returns": "The left co-ordinate of the shape.",
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nresult = Shapes.GetLeft(shape)",
+        "explanation": "Runs Shapes.GetLeft with example values."
+      }
+    },
+    {
+      "id": "Shapes.GetTop",
+      "object": "Shapes",
+      "name": "GetTop",
+      "signature": "Shapes.GetTop(shapeName)",
+      "description": "Gets the top co-ordinate of the specified shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        }
+      ],
+      "returns": "The top co-ordinate of the shape.",
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nresult = Shapes.GetTop(shape)",
+        "explanation": "Runs Shapes.GetTop with example values."
+      }
+    },
+    {
+      "id": "Shapes.GetOpacity",
+      "object": "Shapes",
+      "name": "GetOpacity",
+      "signature": "Shapes.GetOpacity(shapeName)",
+      "description": "Gets the opacity of a shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        }
+      ],
+      "returns": "The opacity of the object as a value between 0 and 100. 0 is completely transparent and 100 is completely opaque.",
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nresult = Shapes.GetOpacity(shape)",
+        "explanation": "Runs Shapes.GetOpacity with example values."
+      }
+    },
+    {
+      "id": "Shapes.SetOpacity",
+      "object": "Shapes",
+      "name": "SetOpacity",
+      "signature": "Shapes.SetOpacity(shapeName, level)",
+      "description": "Sets how opaque a shape should render.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        },
+        {
+          "name": "level",
+          "description": "The opacity level ranging from 0 to 100. 0 is completely transparent and 100 is completely opaque."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.SetOpacity(shape, 50)",
+        "explanation": "Runs Shapes.SetOpacity with example values."
+      }
+    },
+    {
+      "id": "Shapes.HideShape",
+      "object": "Shapes",
+      "name": "HideShape",
+      "signature": "Shapes.HideShape(shapeName)",
+      "description": "Hides an already added shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.HideShape(shape)",
+        "explanation": "Runs Shapes.HideShape with example values."
+      }
+    },
+    {
+      "id": "Shapes.ShowShape",
+      "object": "Shapes",
+      "name": "ShowShape",
+      "signature": "Shapes.ShowShape(shapeName)",
+      "description": "Shows a previously hidden shape.",
+      "parameters": [
+        {
+          "name": "shapeName",
+          "description": "The name of the shape."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "shape = Shapes.AddText(\"Hello\")\nShapes.ShowShape(shape)",
+        "explanation": "Runs Shapes.ShowShape with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayClick",
+      "object": "Sound",
+      "name": "PlayClick",
+      "signature": "Sound.PlayClick()",
+      "description": "Plays the Click Sound.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayClick()",
+        "explanation": "Runs Sound.PlayClick with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayClickAndWait",
+      "object": "Sound",
+      "name": "PlayClickAndWait",
+      "signature": "Sound.PlayClickAndWait()",
+      "description": "Plays the Click Sound and waits for it to finish.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayClickAndWait()",
+        "explanation": "Runs Sound.PlayClickAndWait with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayChime",
+      "object": "Sound",
+      "name": "PlayChime",
+      "signature": "Sound.PlayChime()",
+      "description": "Plays the Chime Sound.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayChime()",
+        "explanation": "Runs Sound.PlayChime with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayChimeAndWait",
+      "object": "Sound",
+      "name": "PlayChimeAndWait",
+      "signature": "Sound.PlayChimeAndWait()",
+      "description": "Plays the Chime Sound and waits for it to finish.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayChimeAndWait()",
+        "explanation": "Runs Sound.PlayChimeAndWait with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayChimes",
+      "object": "Sound",
+      "name": "PlayChimes",
+      "signature": "Sound.PlayChimes()",
+      "description": "Plays the Chimes Sound.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayChimes()",
+        "explanation": "Runs Sound.PlayChimes with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayChimesAndWait",
+      "object": "Sound",
+      "name": "PlayChimesAndWait",
+      "signature": "Sound.PlayChimesAndWait()",
+      "description": "Plays the Chimes Sound and waits for it to finish.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayChimesAndWait()",
+        "explanation": "Runs Sound.PlayChimesAndWait with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayBellRing",
+      "object": "Sound",
+      "name": "PlayBellRing",
+      "signature": "Sound.PlayBellRing()",
+      "description": "Plays the Bell Ring Sound.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayBellRing()",
+        "explanation": "Runs Sound.PlayBellRing with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayBellRingAndWait",
+      "object": "Sound",
+      "name": "PlayBellRingAndWait",
+      "signature": "Sound.PlayBellRingAndWait()",
+      "description": "Plays the Bell Ring Sound and waits for it to finish.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayBellRingAndWait()",
+        "explanation": "Runs Sound.PlayBellRingAndWait with example values."
+      }
+    },
+    {
+      "id": "Sound.PlayMusic",
+      "object": "Sound",
+      "name": "PlayMusic",
+      "signature": "Sound.PlayMusic(notes)",
+      "description": "Plays musical notes.",
+      "parameters": [
+        {
+          "name": "notes",
+          "description": "The notes to play in Music Macro Language format."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Sound.PlayMusic(\"CDE\")",
+        "explanation": "Runs Sound.PlayMusic with example values."
+      },
+      "support": "Supports notes A–G, #/+/- accidentals, O0–O8, L1–L64, T32–T255, < and >, dotted notes, N, P/R rests, MN/ML/MS articulation. Playback waits and processes events. MB/MF background mode is not implemented."
+    },
+    {
+      "id": "Sound.Play",
+      "object": "Sound",
+      "name": "Play",
+      "signature": "Sound.Play(filePath)",
+      "description": "Starts playing an audio file.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "path = \"C:\\Music\\song.mp3\"\nSound.Play(path)",
+        "explanation": "Runs Sound.Play with example values."
+      },
+      "support": "WAV files are supported. Requires SDL2 audio. Calling Play on a paused source resumes its active voices."
+    },
+    {
+      "id": "Sound.PlayAndWait",
+      "object": "Sound",
+      "name": "PlayAndWait",
+      "signature": "Sound.PlayAndWait(filePath)",
+      "description": "Plays an audio file and waits until it finishes.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "path = \"C:\\Music\\song.mp3\"\nSound.PlayAndWait(path)",
+        "explanation": "Runs Sound.PlayAndWait with example values."
+      },
+      "support": "WAV files are supported. Requires SDL2 audio. Events continue while waiting."
+    },
+    {
+      "id": "Sound.Pause",
+      "object": "Sound",
+      "name": "Pause",
+      "signature": "Sound.Pause(filePath)",
+      "description": "Pauses playback of an audio file. If the file was not already playing, this operation will not do anything.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "path = \"C:\\Music\\song.mp3\"\nSound.Pause(path)",
+        "explanation": "Runs Sound.Pause with example values."
+      }
+    },
+    {
+      "id": "Sound.Stop",
+      "object": "Sound",
+      "name": "Stop",
+      "signature": "Sound.Stop(filePath)",
+      "description": "Stops playback of an audio file. If the file was not already playing, this operation will not do anything.",
+      "parameters": [
+        {
+          "name": "filePath",
+          "description": "The path of the file."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "path = \"C:\\Music\\song.mp3\"\nSound.Stop(path)",
+        "explanation": "Runs Sound.Stop with example values."
+      }
+    },
+    {
+      "id": "Stack.PushValue",
+      "object": "Stack",
+      "name": "PushValue",
+      "signature": "Stack.PushValue(stackName, value)",
+      "description": "Pushes a value to the specified stack.",
+      "parameters": [
+        {
+          "name": "stackName",
+          "description": "The name of the stack, as text."
+        },
+        {
+          "name": "value",
+          "description": "The value to use."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Stack.PushValue(\"cards\", 42)",
+        "explanation": "Runs Stack.PushValue with example values."
+      }
+    },
+    {
+      "id": "Stack.GetCount",
+      "object": "Stack",
+      "name": "GetCount",
+      "signature": "Stack.GetCount(stackName)",
+      "description": "Gets the count of items in the specified stack.",
+      "parameters": [
+        {
+          "name": "stackName",
+          "description": "The name of the stack, as text."
+        }
+      ],
+      "returns": "The number of items in the specified stack.",
+      "example": {
+        "code": "Stack.PushValue(\"cards\", \"ace\")\nresult = Stack.GetCount(\"cards\")",
+        "explanation": "Runs Stack.GetCount with example values."
+      }
+    },
+    {
+      "id": "Stack.PopValue",
+      "object": "Stack",
+      "name": "PopValue",
+      "signature": "Stack.PopValue(stackName)",
+      "description": "Pops the value from the specified stack.",
+      "parameters": [
+        {
+          "name": "stackName",
+          "description": "The name of the stack, as text."
+        }
+      ],
+      "returns": "The value from the stack.",
+      "example": {
+        "code": "Stack.PushValue(\"cards\", \"ace\")\nresult = Stack.PopValue(\"cards\")",
+        "explanation": "Runs Stack.PopValue with example values."
+      }
+    },
+    {
+      "id": "Text.Append",
+      "object": "Text",
+      "name": "Append",
+      "signature": "Text.Append(text1, text2)",
+      "description": "Appends two text inputs and returns the result as another text. This operation is particularly useful when dealing with unknown text in variables which could accidentally be treated as numbers and get added, instead of getting appended.",
+      "parameters": [
+        {
+          "name": "text1",
+          "description": "The first piece of text."
+        },
+        {
+          "name": "text2",
+          "description": "The second piece of text."
+        }
+      ],
+      "returns": "The appended text containing both the specified parts.",
+      "example": {
+        "code": "result = Text.Append(\"Hello \", \"world\")",
+        "explanation": "Runs Text.Append with example values."
+      }
+    },
+    {
+      "id": "Text.GetLength",
+      "object": "Text",
+      "name": "GetLength",
+      "signature": "Text.GetLength(text)",
+      "description": "Gets the length of the given text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        }
+      ],
+      "returns": "The length of the given text.",
+      "example": {
+        "code": "result = Text.GetLength(\"Hello world\")",
+        "explanation": "Runs Text.GetLength with example values."
+      }
+    },
+    {
+      "id": "Text.IsSubText",
+      "object": "Text",
+      "name": "IsSubText",
+      "signature": "Text.IsSubText(text, subText)",
+      "description": "Gets whether or not a given subText is a subset of the larger text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "subText",
+          "description": "The smaller piece of text to find."
+        }
+      ],
+      "returns": "True if the subtext was found within the given text.",
+      "example": {
+        "code": "result = Text.IsSubText(\"Hello world\", \"world\")",
+        "explanation": "Runs Text.IsSubText with example values."
+      }
+    },
+    {
+      "id": "Text.EndsWith",
+      "object": "Text",
+      "name": "EndsWith",
+      "signature": "Text.EndsWith(text, subText)",
+      "description": "Gets whether or not a given text ends with the specified subText.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "subText",
+          "description": "The smaller piece of text to find."
+        }
+      ],
+      "returns": "True if the subtext was found at the end of the given text.",
+      "example": {
+        "code": "result = Text.EndsWith(\"Hello world\", \"world\")",
+        "explanation": "Runs Text.EndsWith with example values."
+      }
+    },
+    {
+      "id": "Text.StartsWith",
+      "object": "Text",
+      "name": "StartsWith",
+      "signature": "Text.StartsWith(text, subText)",
+      "description": "Gets whether or not a given text starts with the specified subText.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "subText",
+          "description": "The smaller piece of text to find."
+        }
+      ],
+      "returns": "True if the subtext was found at the start of the given text.",
+      "example": {
+        "code": "result = Text.StartsWith(\"Hello world\", \"world\")",
+        "explanation": "Runs Text.StartsWith with example values."
+      }
+    },
+    {
+      "id": "Text.GetSubText",
+      "object": "Text",
+      "name": "GetSubText",
+      "signature": "Text.GetSubText(text, start, length)",
+      "description": "Gets a sub-text from the given text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "start",
+          "description": "The starting character position, counting from 1."
+        },
+        {
+          "name": "length",
+          "description": "The number of characters to take."
+        }
+      ],
+      "returns": "The requested sub-text",
+      "example": {
+        "code": "result = Text.GetSubText(\"Hello world\", 1, 5)",
+        "explanation": "Runs Text.GetSubText with example values."
+      }
+    },
+    {
+      "id": "Text.GetSubTextToEnd",
+      "object": "Text",
+      "name": "GetSubTextToEnd",
+      "signature": "Text.GetSubTextToEnd(text, start)",
+      "description": "Gets a sub-text from the given text from a specified position to the end.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "start",
+          "description": "The starting character position, counting from 1."
+        }
+      ],
+      "returns": "The requested sub-text.",
+      "example": {
+        "code": "result = Text.GetSubTextToEnd(\"Hello world\", 1)",
+        "explanation": "Runs Text.GetSubTextToEnd with example values."
+      }
+    },
+    {
+      "id": "Text.GetIndexOf",
+      "object": "Text",
+      "name": "GetIndexOf",
+      "signature": "Text.GetIndexOf(text, subText)",
+      "description": "Finds the position where a sub-text appears in the specified text.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        },
+        {
+          "name": "subText",
+          "description": "The smaller piece of text to find."
+        }
+      ],
+      "returns": "The position at which the sub-text appears in the specified text. If the text doesn't appear, it returns 0.",
+      "example": {
+        "code": "result = Text.GetIndexOf(\"Hello world\", \"world\")",
+        "explanation": "Runs Text.GetIndexOf with example values."
+      }
+    },
+    {
+      "id": "Text.ConvertToLowerCase",
+      "object": "Text",
+      "name": "ConvertToLowerCase",
+      "signature": "Text.ConvertToLowerCase(text)",
+      "description": "Converts the given text to lower case.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        }
+      ],
+      "returns": "The lower case version of the given text.",
+      "example": {
+        "code": "result = Text.ConvertToLowerCase(\"Hello world\")",
+        "explanation": "The returned text is a new value. The original text value is unchanged."
+      },
+      "support": "Unicode simple character mappings are used; locale-specific and multi-character conversions are not applied."
+    },
+    {
+      "id": "Text.ConvertToUpperCase",
+      "object": "Text",
+      "name": "ConvertToUpperCase",
+      "signature": "Text.ConvertToUpperCase(text)",
+      "description": "Converts the given text to upper case.",
+      "parameters": [
+        {
+          "name": "text",
+          "description": "The main text to use."
+        }
+      ],
+      "returns": "The upper case version of the given text.",
+      "example": {
+        "code": "result = Text.ConvertToUpperCase(\"Hello world\")",
+        "explanation": "The returned text is a new value. Assign it to a variable if you want to keep the converted result."
+      },
+      "support": "Unicode simple character mappings are used; locale-specific and multi-character conversions are not applied."
+    },
+    {
+      "id": "Text.GetCharacter",
+      "object": "Text",
+      "name": "GetCharacter",
+      "signature": "Text.GetCharacter(characterCode)",
+      "description": "Given the Unicode character code, gets the corresponding character, which can then be used with regular text.",
+      "parameters": [
+        {
+          "name": "characterCode",
+          "description": "The character code to use."
+        }
+      ],
+      "returns": "A Unicode character that corresponds to the code specified.",
+      "example": {
+        "code": "result = Text.GetCharacter(65)",
+        "explanation": "Runs Text.GetCharacter with example values."
+      }
+    },
+    {
+      "id": "Text.GetCharacterCode",
+      "object": "Text",
+      "name": "GetCharacterCode",
+      "signature": "Text.GetCharacterCode(character)",
+      "description": "Given a Unicode character, gets the corresponding character code.",
+      "parameters": [
+        {
+          "name": "character",
+          "description": "The character to use."
+        }
+      ],
+      "returns": "A Unicode based code that corresponds to the character specified.",
+      "example": {
+        "code": "result = Text.GetCharacterCode(\"A\")",
+        "explanation": "Runs Text.GetCharacterCode with example values."
+      }
+    },
+    {
+      "id": "TextWindow.Show",
+      "object": "TextWindow",
+      "name": "Show",
+      "signature": "TextWindow.Show()",
+      "description": "Shows the Text window to enable interactions with it.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.Show()",
+        "explanation": "Runs TextWindow.Show with example values."
+      },
+      "support": "Windows: shows the program console. POSIX: records visibility for PauseIfVisible; the host terminal controls its window."
+    },
+    {
+      "id": "TextWindow.Hide",
+      "object": "TextWindow",
+      "name": "Hide",
+      "signature": "TextWindow.Hide()",
+      "description": "Hides the text window. Content is perserved when the window is shown again.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.Hide()",
+        "explanation": "Runs TextWindow.Hide with example values."
+      },
+      "support": "Windows: hides the program console. POSIX: records visibility for PauseIfVisible; the host terminal controls its window."
+    },
+    {
+      "id": "TextWindow.Clear",
+      "object": "TextWindow",
+      "name": "Clear",
+      "signature": "TextWindow.Clear()",
+      "description": "Clears the TextWindow.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.Clear()",
+        "explanation": "Runs TextWindow.Clear with example values."
+      }
+    },
+    {
+      "id": "TextWindow.Pause",
+      "object": "TextWindow",
+      "name": "Pause",
+      "signature": "TextWindow.Pause()",
+      "description": "Waits for user input before returning.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.Pause()",
+        "explanation": "Runs TextWindow.Pause with example values."
+      }
+    },
+    {
+      "id": "TextWindow.PauseIfVisible",
+      "object": "TextWindow",
+      "name": "PauseIfVisible",
+      "signature": "TextWindow.PauseIfVisible()",
+      "description": "Waits for user input only when the TextWindow is already open.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.PauseIfVisible()",
+        "explanation": "Runs TextWindow.PauseIfVisible with example values."
+      }
+    },
+    {
+      "id": "TextWindow.PauseWithoutMessage",
+      "object": "TextWindow",
+      "name": "PauseWithoutMessage",
+      "signature": "TextWindow.PauseWithoutMessage()",
+      "description": "Waits for user input before returning.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.PauseWithoutMessage()",
+        "explanation": "Runs TextWindow.PauseWithoutMessage with example values."
+      }
+    },
+    {
+      "id": "TextWindow.Read",
+      "object": "TextWindow",
+      "name": "Read",
+      "signature": "TextWindow.Read()",
+      "description": "Reads a line of text from the text window. This function will not return until the user hits ENTER.",
+      "parameters": [],
+      "returns": "The text that was read from the text window",
+      "example": {
+        "code": "result = TextWindow.Read()",
+        "explanation": "Runs TextWindow.Read with example values."
+      }
+    },
+    {
+      "id": "TextWindow.ReadKey",
+      "object": "TextWindow",
+      "name": "ReadKey",
+      "signature": "TextWindow.ReadKey()",
+      "description": "Reads a single character from the text window.",
+      "parameters": [],
+      "returns": "The character that was read from the text window.",
+      "example": {
+        "code": "result = TextWindow.ReadKey()",
+        "explanation": "Runs TextWindow.ReadKey with example values."
+      }
+    },
+    {
+      "id": "TextWindow.ReadNumber",
+      "object": "TextWindow",
+      "name": "ReadNumber",
+      "signature": "TextWindow.ReadNumber()",
+      "description": "Reads a number from the text window. This function will not return until the user hits ENTER.",
+      "parameters": [],
+      "returns": "The number that was read from the text window",
+      "example": {
+        "code": "result = TextWindow.ReadNumber()",
+        "explanation": "Runs TextWindow.ReadNumber with example values."
+      }
+    },
+    {
+      "id": "TextWindow.WriteLine",
+      "object": "TextWindow",
+      "name": "WriteLine",
+      "signature": "TextWindow.WriteLine(data)",
+      "description": "Writes text or number to the text window. A new line character will be appended to the output, so that the next time something is written to the text window, it will go in a new line.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "The text or number to print."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.WriteLine(\"Hello!\")",
+        "explanation": "Runs TextWindow.WriteLine with example values."
+      }
+    },
+    {
+      "id": "TextWindow.Write",
+      "object": "TextWindow",
+      "name": "Write",
+      "signature": "TextWindow.Write(data)",
+      "description": "Writes text or number to the text window. Unlike WriteLine, this will not append a new line character, which means, anything written to the text window after this call will be on the same line.",
+      "parameters": [
+        {
+          "name": "data",
+          "description": "The text or number to print."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.Write(\"Hello!\")",
+        "explanation": "Runs TextWindow.Write with example values."
+      }
+    },
+    {
+      "id": "TextWindow.VerifyAccess",
+      "object": "TextWindow",
+      "name": "VerifyAccess",
+      "signature": "TextWindow.VerifyAccess()",
+      "description": "Verifies if the access to text Window has been made yet",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "TextWindow.VerifyAccess()",
+        "explanation": "Runs TextWindow.VerifyAccess with example values."
+      },
+      "support": "Execution is single-threaded, so no UI thread switch is necessary."
+    },
+    {
+      "id": "Timer.Pause",
+      "object": "Timer",
+      "name": "Pause",
+      "signature": "Timer.Pause()",
+      "description": "Pauses the timer. Tick events will not be raised.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Timer.Pause()",
+        "explanation": "Runs Timer.Pause with example values."
+      }
+    },
+    {
+      "id": "Timer.Resume",
+      "object": "Timer",
+      "name": "Resume",
+      "signature": "Timer.Resume()",
+      "description": "Resumes the timer from a paused state. Tick events will now be raised.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Timer.Resume()",
+        "explanation": "Runs Timer.Resume with example values."
+      }
+    },
+    {
+      "id": "Turtle.Show",
+      "object": "Turtle",
+      "name": "Show",
+      "signature": "Turtle.Show()",
+      "description": "Shows the Turtle to enable interactions with it.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.Show()",
+        "explanation": "Runs Turtle.Show with example values."
+      }
+    },
+    {
+      "id": "Turtle.Hide",
+      "object": "Turtle",
+      "name": "Hide",
+      "signature": "Turtle.Hide()",
+      "description": "Hides the Turtle and disables interactions with it.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.Hide()",
+        "explanation": "Runs Turtle.Hide with example values."
+      }
+    },
+    {
+      "id": "Turtle.PenDown",
+      "object": "Turtle",
+      "name": "PenDown",
+      "signature": "Turtle.PenDown()",
+      "description": "Sets the pen down to enable the turtle to draw as it moves.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.PenDown()",
+        "explanation": "Runs Turtle.PenDown with example values."
+      }
+    },
+    {
+      "id": "Turtle.PenUp",
+      "object": "Turtle",
+      "name": "PenUp",
+      "signature": "Turtle.PenUp()",
+      "description": "Lifts the pen up to stop drawing as the turtle moves.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.PenUp()",
+        "explanation": "Runs Turtle.PenUp with example values."
+      }
+    },
+    {
+      "id": "Turtle.Move",
+      "object": "Turtle",
+      "name": "Move",
+      "signature": "Turtle.Move(distance)",
+      "description": "Moves the turtle to a specified distance. If the pen is down, it will draw a line as it moves.",
+      "parameters": [
+        {
+          "name": "distance",
+          "description": "The distance to use."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Turtle.Move(100)",
+        "explanation": "Runs Turtle.Move with example values."
+      }
+    },
+    {
+      "id": "Turtle.MoveTo",
+      "object": "Turtle",
+      "name": "MoveTo",
+      "signature": "Turtle.MoveTo(x, y)",
+      "description": "Turns and moves the turtle to the specified location. If the pen is down, it will draw a line as it moves.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The x to use."
+        },
+        {
+          "name": "y",
+          "description": "The y to use."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Turtle.MoveTo(40, 40)",
+        "explanation": "Runs Turtle.MoveTo with example values."
+      }
+    },
+    {
+      "id": "Turtle.Turn",
+      "object": "Turtle",
+      "name": "Turn",
+      "signature": "Turtle.Turn(angle)",
+      "description": "Turns the turtle by the specified angle. Angle is in degrees and can be either positive or negative. If the angle is positive, the turtle turns to its right. If it is negative, the turtle turns to its left.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The angle in degrees."
+        }
+      ],
+      "returns": null,
+      "example": {
+        "code": "Turtle.Turn(1)",
+        "explanation": "Runs Turtle.Turn with example values."
+      }
+    },
+    {
+      "id": "Turtle.TurnRight",
+      "object": "Turtle",
+      "name": "TurnRight",
+      "signature": "Turtle.TurnRight()",
+      "description": "Turns the turtle 90 degrees to the right.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.TurnRight()",
+        "explanation": "Runs Turtle.TurnRight with example values."
+      }
+    },
+    {
+      "id": "Turtle.TurnLeft",
+      "object": "Turtle",
+      "name": "TurnLeft",
+      "signature": "Turtle.TurnLeft()",
+      "description": "Turns the turtle 90 degrees to the left.",
+      "parameters": [],
+      "returns": null,
+      "example": {
+        "code": "Turtle.TurnLeft()",
+        "explanation": "Runs Turtle.TurnLeft with example values."
+      }
+    },
+    {
+      "id": "Flickr.GetRandomPicture",
+      "name": "GetRandomPicture",
+      "description": "Network image search is not implemented. Returns empty text and prints a warning.",
+      "example": {
+        "code": "image = Flickr.GetRandomPicture(\"cat\")",
+        "explanation": ""
+      },
+      "object": "Flickr",
+      "support": "Reserved compatibility API. Not implemented; returns empty text and reports a compiler warning."
+    },
+    {
+      "id": "Flickr.GetPictureOfMoment",
+      "name": "GetPictureOfMoment",
+      "description": "Network image search is not implemented. Returns empty text.",
+      "example": {
+        "code": "image = Flickr.GetPictureOfMoment()",
+        "explanation": ""
+      },
+      "object": "Flickr",
+      "support": "Reserved compatibility API. Not implemented; returns empty text and reports a compiler warning."
+    }
+  ],
+  "properties": [
+    {
+      "id": "Clock.Time",
+      "object": "Clock",
+      "name": "Time",
+      "description": "Gets the current system time.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Time\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Time property."
+      }
+    },
+    {
+      "id": "Clock.Date",
+      "object": "Clock",
+      "name": "Date",
+      "description": "Gets the current system date.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Date\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Date property."
+      }
+    },
+    {
+      "id": "Clock.Year",
+      "object": "Clock",
+      "name": "Year",
+      "description": "Gets the current year.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Year\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Year property."
+      }
+    },
+    {
+      "id": "Clock.Month",
+      "object": "Clock",
+      "name": "Month",
+      "description": "Gets the current Month.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Month\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Month property."
+      }
+    },
+    {
+      "id": "Clock.Day",
+      "object": "Clock",
+      "name": "Day",
+      "description": "Gets the current day of the month.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Day\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Day property."
+      }
+    },
+    {
+      "id": "Clock.WeekDay",
+      "object": "Clock",
+      "name": "WeekDay",
+      "description": "Gets the current day of the week.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.WeekDay\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.WeekDay property."
+      }
+    },
+    {
+      "id": "Clock.Hour",
+      "object": "Clock",
+      "name": "Hour",
+      "description": "Gets the current Hour.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Hour\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Hour property."
+      }
+    },
+    {
+      "id": "Clock.Minute",
+      "object": "Clock",
+      "name": "Minute",
+      "description": "Gets the current Minute.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Minute\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Minute property."
+      }
+    },
+    {
+      "id": "Clock.Second",
+      "object": "Clock",
+      "name": "Second",
+      "description": "Gets the current Second.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Second\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Second property."
+      }
+    },
+    {
+      "id": "Clock.Millisecond",
+      "object": "Clock",
+      "name": "Millisecond",
+      "description": "Gets the current Millisecond.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.Millisecond\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.Millisecond property."
+      }
+    },
+    {
+      "id": "Clock.ElapsedMilliseconds",
+      "object": "Clock",
+      "name": "ElapsedMilliseconds",
+      "description": "Gets the number of milliseconds that have elapsed since 1900.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Clock.ElapsedMilliseconds\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Clock.ElapsedMilliseconds property."
+      }
+    },
+    {
+      "id": "Controls.LastClickedButton",
+      "object": "Controls",
+      "name": "LastClickedButton",
+      "description": "Gets the last Button that was clicked on the Graphics Window.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Controls.LastClickedButton\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Controls.LastClickedButton property."
+      }
+    },
+    {
+      "id": "Controls.LastTypedTextBox",
+      "object": "Controls",
+      "name": "LastTypedTextBox",
+      "description": "Gets the last TextBox, text was typed into.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Controls.LastTypedTextBox\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Controls.LastTypedTextBox property."
+      }
+    },
+    {
+      "id": "Desktop.Width",
+      "object": "Desktop",
+      "name": "Width",
+      "description": "Gets the screen width of the primary desktop.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Desktop.Width\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Desktop.Width property."
+      }
+    },
+    {
+      "id": "Desktop.Height",
+      "object": "Desktop",
+      "name": "Height",
+      "description": "Gets the screen height of the primary desktop.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Desktop.Height\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Desktop.Height property."
+      }
+    },
+    {
+      "id": "File.LastError",
+      "object": "File",
+      "name": "LastError",
+      "description": "Gets information about the most recent file error.",
+      "access": "read_only",
+      "example": {
+        "code": "value = File.LastError\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the File.LastError property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.BackgroundColor",
+      "object": "GraphicsWindow",
+      "name": "BackgroundColor",
+      "description": "Gets or sets the Background color of the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.BackgroundColor = \"LightBlue\"",
+        "explanation": "Sets the GraphicsWindow.BackgroundColor property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.BrushColor",
+      "object": "GraphicsWindow",
+      "name": "BrushColor",
+      "description": "Gets or sets the brush color to be used to fill shapes drawn on the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.BrushColor = \"Blue\"",
+        "explanation": "Sets the GraphicsWindow.BrushColor property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.CanResize",
+      "object": "GraphicsWindow",
+      "name": "CanResize",
+      "description": "Specifies whether or not the Graphics Window can be resized by the user.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.CanResize = \"True\"",
+        "explanation": "Sets the GraphicsWindow.CanResize property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.PenWidth",
+      "object": "GraphicsWindow",
+      "name": "PenWidth",
+      "description": "Gets or sets the width of the pen used to draw shapes on the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.PenWidth = 3",
+        "explanation": "Sets the GraphicsWindow.PenWidth property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.PenColor",
+      "object": "GraphicsWindow",
+      "name": "PenColor",
+      "description": "Gets or sets the color of the pen used to draw shapes on the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.PenColor = \"Red\"",
+        "explanation": "Sets the GraphicsWindow.PenColor property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FontName",
+      "object": "GraphicsWindow",
+      "name": "FontName",
+      "description": "Gets or sets the Font Name to be used when drawing text on the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.FontName = \"Arial\"",
+        "explanation": "Sets the GraphicsWindow.FontName property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FontSize",
+      "object": "GraphicsWindow",
+      "name": "FontSize",
+      "description": "Gets or sets the Font Size to be used when drawing text on the Graphics Window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.FontSize = 18",
+        "explanation": "Sets the GraphicsWindow.FontSize property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FontBold",
+      "object": "GraphicsWindow",
+      "name": "FontBold",
+      "description": "Gets or sets whether or not the font to be used when drawing text on the Graphics Window, is bold.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.FontBold = \"True\"",
+        "explanation": "Sets the GraphicsWindow.FontBold property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.FontItalic",
+      "object": "GraphicsWindow",
+      "name": "FontItalic",
+      "description": "Gets or sets whether or not the font to be used when drawing text on the Graphics Window, is italic.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.FontItalic = \"True\"",
+        "explanation": "Sets the GraphicsWindow.FontItalic property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Title",
+      "object": "GraphicsWindow",
+      "name": "Title",
+      "description": "Gets or sets the title for the graphics window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.Title = \"My program\"",
+        "explanation": "Sets the GraphicsWindow.Title property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Height",
+      "object": "GraphicsWindow",
+      "name": "Height",
+      "description": "Gets or sets the Height of the graphics window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.Height = 300",
+        "explanation": "Sets the GraphicsWindow.Height property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Width",
+      "object": "GraphicsWindow",
+      "name": "Width",
+      "description": "Gets or sets the Width of the graphics window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.Width = 400",
+        "explanation": "Sets the GraphicsWindow.Width property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Left",
+      "object": "GraphicsWindow",
+      "name": "Left",
+      "description": "Gets or sets the Left Position of the graphics window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.Left = 100",
+        "explanation": "Sets the GraphicsWindow.Left property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.Top",
+      "object": "GraphicsWindow",
+      "name": "Top",
+      "description": "Gets or sets the Top Position of the graphics window.",
+      "access": "read_write",
+      "example": {
+        "code": "GraphicsWindow.Top = 100",
+        "explanation": "Sets the GraphicsWindow.Top property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.LastKey",
+      "object": "GraphicsWindow",
+      "name": "LastKey",
+      "description": "Gets the last key that was pressed or released.",
+      "access": "read_only",
+      "example": {
+        "code": "value = GraphicsWindow.LastKey\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the GraphicsWindow.LastKey property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.LastText",
+      "object": "GraphicsWindow",
+      "name": "LastText",
+      "description": "Gets the last text that was entered on the Graphics Window.",
+      "access": "read_only",
+      "example": {
+        "code": "value = GraphicsWindow.LastText\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the GraphicsWindow.LastText property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.MouseX",
+      "object": "GraphicsWindow",
+      "name": "MouseX",
+      "description": "Gets the x-position of the mouse relative to the Graphics Window.",
+      "access": "read_only",
+      "example": {
+        "code": "value = GraphicsWindow.MouseX\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the GraphicsWindow.MouseX property."
+      }
+    },
+    {
+      "id": "GraphicsWindow.MouseY",
+      "object": "GraphicsWindow",
+      "name": "MouseY",
+      "description": "Gets the y-position of the mouse relative to the Graphics Window.",
+      "access": "read_only",
+      "example": {
+        "code": "value = GraphicsWindow.MouseY\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the GraphicsWindow.MouseY property."
+      }
+    },
+    {
+      "id": "Math.Pi",
+      "object": "Math",
+      "name": "Pi",
+      "description": "Gets the value of Pi",
+      "access": "read_only",
+      "example": {
+        "code": "value = Math.Pi\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Math.Pi property."
+      }
+    },
+    {
+      "id": "Mouse.MouseX",
+      "object": "Mouse",
+      "name": "MouseX",
+      "description": "Gets or sets the mouse cursor's x co-ordinate.",
+      "access": "read_write",
+      "example": {
+        "code": "Mouse.MouseX = 100",
+        "explanation": "Sets the Mouse.MouseX property."
+      },
+      "support": "Global cursor movement depends on the desktop display backend. Some Wayland compositors do not permit it."
+    },
+    {
+      "id": "Mouse.MouseY",
+      "object": "Mouse",
+      "name": "MouseY",
+      "description": "Gets or sets the mouse cursor's y co-ordinate.",
+      "access": "read_write",
+      "example": {
+        "code": "Mouse.MouseY = 100",
+        "explanation": "Sets the Mouse.MouseY property."
+      },
+      "support": "Global cursor movement depends on the desktop display backend. Some Wayland compositors do not permit it."
+    },
+    {
+      "id": "Mouse.IsLeftButtonDown",
+      "object": "Mouse",
+      "name": "IsLeftButtonDown",
+      "description": "Gets whether or not the left button is pressed.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Mouse.IsLeftButtonDown\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Mouse.IsLeftButtonDown property."
+      }
+    },
+    {
+      "id": "Mouse.IsRightButtonDown",
+      "object": "Mouse",
+      "name": "IsRightButtonDown",
+      "description": "Gets whether or not the right button is pressed.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Mouse.IsRightButtonDown\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Mouse.IsRightButtonDown property."
+      }
+    },
+    {
+      "id": "Program.ArgumentCount",
+      "object": "Program",
+      "name": "ArgumentCount",
+      "description": "Gets the number of command-line arguments passed to this program.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Program.ArgumentCount\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Program.ArgumentCount property."
+      }
+    },
+    {
+      "id": "Program.Directory",
+      "object": "Program",
+      "name": "Directory",
+      "description": "Gets the executing program's directory.",
+      "access": "read_only",
+      "example": {
+        "code": "value = Program.Directory\nTextWindow.WriteLine(value)",
+        "explanation": "Reads and prints the Program.Directory property."
+      }
+    },
+    {
+      "id": "TextWindow.ForegroundColor",
+      "object": "TextWindow",
+      "name": "ForegroundColor",
+      "description": "Gets or sets the foreground color of the text to be output in the text window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.ForegroundColor = \"Yellow\"",
+        "explanation": "Sets the TextWindow.ForegroundColor property."
+      }
+    },
+    {
+      "id": "TextWindow.BackgroundColor",
+      "object": "TextWindow",
+      "name": "BackgroundColor",
+      "description": "Gets or sets the background color of the text to be output in the text window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.BackgroundColor = \"LightBlue\"",
+        "explanation": "Sets the TextWindow.BackgroundColor property."
+      }
+    },
+    {
+      "id": "TextWindow.CursorLeft",
+      "object": "TextWindow",
+      "name": "CursorLeft",
+      "description": "Gets or sets the cursor's column position on the text window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.CursorLeft = 5",
+        "explanation": "Sets the TextWindow.CursorLeft property."
+      }
+    },
+    {
+      "id": "TextWindow.CursorTop",
+      "object": "TextWindow",
+      "name": "CursorTop",
+      "description": "Gets or sets the cursor's row position on the text window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.CursorTop = 3",
+        "explanation": "Sets the TextWindow.CursorTop property."
+      }
+    },
+    {
+      "id": "TextWindow.Left",
+      "object": "TextWindow",
+      "name": "Left",
+      "description": "Gets or sets the Left position of the Text Window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.Left = 100",
+        "explanation": "Sets the TextWindow.Left property."
+      },
+      "support": "Windows: moves the console window. On POSIX terminals the value is retained; the host terminal controls window placement."
+    },
+    {
+      "id": "TextWindow.Title",
+      "object": "TextWindow",
+      "name": "Title",
+      "description": "Gets or sets the Title for the text window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.Title = \"My program\"",
+        "explanation": "Sets the TextWindow.Title property."
+      }
+    },
+    {
+      "id": "TextWindow.Top",
+      "object": "TextWindow",
+      "name": "Top",
+      "description": "Gets or sets the Top position of the Text Window.",
+      "access": "read_write",
+      "example": {
+        "code": "TextWindow.Top = 100",
+        "explanation": "Sets the TextWindow.Top property."
+      },
+      "support": "Windows: moves the console window. On POSIX terminals the value is retained; the host terminal controls window placement."
+    },
+    {
+      "id": "Timer.Interval",
+      "object": "Timer",
+      "name": "Interval",
+      "description": "Gets or sets the interval (in milliseconds) specifying how often the timer should raise the Tick event. This value can range from 10 to 100000000",
+      "access": "read_write",
+      "example": {
+        "code": "Timer.Interval = 1000",
+        "explanation": "Sets the Timer.Interval property."
+      }
+    },
+    {
+      "id": "Turtle.Speed",
+      "object": "Turtle",
+      "name": "Speed",
+      "description": "Specifies how fast the turtle should move. Valid values are 1 to 10. If Speed is set to 10, the turtle moves and rotates instantly.",
+      "access": "read_write",
+      "example": {
+        "code": "Turtle.Speed = 5",
+        "explanation": "Sets the Turtle.Speed property."
+      }
+    },
+    {
+      "id": "Turtle.Angle",
+      "object": "Turtle",
+      "name": "Angle",
+      "description": "Gets or sets the current angle of the turtle. While setting, this will turn the turtle instantly to the new angle.",
+      "access": "read_write",
+      "example": {
+        "code": "Turtle.Angle = 90",
+        "explanation": "Sets the Turtle.Angle property."
+      }
+    },
+    {
+      "id": "Turtle.X",
+      "object": "Turtle",
+      "name": "X",
+      "description": "Gets or sets the X location of the Turtle. While setting, this will move the turtle instantly to the new location.",
+      "access": "read_write",
+      "example": {
+        "code": "Turtle.X = 100",
+        "explanation": "Sets the Turtle.X property."
+      }
+    },
+    {
+      "id": "Turtle.Y",
+      "object": "Turtle",
+      "name": "Y",
+      "description": "Gets or sets the Y location of the Turtle. While setting, this will move the turtle instantly to the new location.",
+      "access": "read_write",
+      "example": {
+        "code": "Turtle.Y = 100",
+        "explanation": "Sets the Turtle.Y property."
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "Controls.ButtonClicked",
+      "object": "Controls",
+      "name": "ButtonClicked",
+      "description": "Runs when a button is clicked.",
+      "example": {
+        "code": "button = Controls.AddButton(\"Click me\", 20, 20)\nControls.ButtonClicked = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(Controls.LastClickedButton)\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "Controls.TextTyped",
+      "object": "Controls",
+      "name": "TextTyped",
+      "description": "Runs when text is typed into a text box.",
+      "example": {
+        "code": "box = Controls.AddTextBox(20, 20)\nControls.TextTyped = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(Controls.GetTextBoxText(Controls.LastTypedTextBox))\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.KeyDown",
+      "object": "GraphicsWindow",
+      "name": "KeyDown",
+      "description": "Runs when a key is pressed.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.KeyDown = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(GraphicsWindow.LastKey)\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.KeyUp",
+      "object": "GraphicsWindow",
+      "name": "KeyUp",
+      "description": "Runs when a key is released.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.KeyUp = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(GraphicsWindow.LastKey)\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.MouseDown",
+      "object": "GraphicsWindow",
+      "name": "MouseDown",
+      "description": "Runs when a mouse button is pressed in the graphics window.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.MouseDown = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(\"Mouse pressed\")\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.MouseUp",
+      "object": "GraphicsWindow",
+      "name": "MouseUp",
+      "description": "Runs when a mouse button is released in the graphics window.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.MouseUp = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(\"Mouse released\")\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.MouseMove",
+      "object": "GraphicsWindow",
+      "name": "MouseMove",
+      "description": "Runs when the mouse moves in the graphics window.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.MouseMove = OnEvent\n\nSub OnEvent\n  GraphicsWindow.Title = GraphicsWindow.MouseX\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    },
+    {
+      "id": "GraphicsWindow.TextInput",
+      "object": "GraphicsWindow",
+      "name": "TextInput",
+      "description": "Runs when text is entered in the graphics window.",
+      "example": {
+        "code": "GraphicsWindow.Show()\nGraphicsWindow.TextInput = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(GraphicsWindow.LastText)\nEndSub",
+        "explanation": "Assign the unquoted Sub name to the event. When text is entered, LastText contains the UTF-8 text produced by the input method."
+      }
+    },
+    {
+      "id": "Timer.Tick",
+      "object": "Timer",
+      "name": "Tick",
+      "description": "Runs each time the timer interval passes.",
+      "example": {
+        "code": "Timer.Interval = 1000\nTimer.Tick = OnEvent\n\nSub OnEvent\n  TextWindow.WriteLine(\"Tick\")\nEndSub",
+        "explanation": "Calls OnEvent when the event happens."
+      }
+    }
+  ],
+  "keywords": [
+    {
+      "id": "For",
+      "name": "For",
+      "description": "Starts a loop that repeats for a range of numbers.",
+      "example": {
+        "code": "For i = 1 To 3\n  TextWindow.WriteLine(i)\nEndFor",
+        "explanation": "Shows how to use For."
+      }
+    },
+    {
+      "id": "EndFor",
+      "name": "EndFor",
+      "description": "Marks the end of a For loop.",
+      "example": {
+        "code": "For i = 1 To 3\n  TextWindow.WriteLine(i)\nEndFor",
+        "explanation": "Shows how to use EndFor."
+      }
+    },
+    {
+      "id": "To",
+      "name": "To",
+      "description": "Sets the final value in a For loop.",
+      "example": {
+        "code": "For i = 1 To 3\n  TextWindow.WriteLine(i)\nEndFor",
+        "explanation": "Shows how to use To."
+      }
+    },
+    {
+      "id": "Step",
+      "name": "Step",
+      "description": "Sets how much the loop counter changes each time.",
+      "example": {
+        "code": "For i = 1 To 5 Step 2\n  TextWindow.WriteLine(i)\nEndFor",
+        "explanation": "Shows how to use Step."
+      }
+    },
+    {
+      "id": "If",
+      "name": "If",
+      "description": "Starts a decision based on whether a condition is true.",
+      "example": {
+        "code": "age = 14\nIf age >= 13 Then\n  TextWindow.WriteLine(\"Teen\")\nEndIf",
+        "explanation": "Shows how to use If."
+      }
+    },
+    {
+      "id": "Then",
+      "name": "Then",
+      "description": "Introduces the instructions to run when an If condition is true.",
+      "example": {
+        "code": "If 2 > 1 Then\n  TextWindow.WriteLine(\"Yes\")\nEndIf",
+        "explanation": "Shows how to use Then."
+      }
+    },
+    {
+      "id": "Else",
+      "name": "Else",
+      "description": "Introduces instructions to run when earlier If conditions are false.",
+      "example": {
+        "code": "If 2 < 1 Then\n  TextWindow.WriteLine(\"Yes\")\nElse\n  TextWindow.WriteLine(\"No\")\nEndIf",
+        "explanation": "Shows how to use Else."
+      }
+    },
+    {
+      "id": "ElseIf",
+      "name": "ElseIf",
+      "description": "Checks another condition if the earlier condition was false.",
+      "example": {
+        "code": "score = 75\nIf score >= 90 Then\n  TextWindow.WriteLine(\"Excellent\")\nElseIf score >= 60 Then\n  TextWindow.WriteLine(\"Passed\")\nEndIf",
+        "explanation": "Shows how to use ElseIf."
+      }
+    },
+    {
+      "id": "EndIf",
+      "name": "EndIf",
+      "description": "Marks the end of an If decision.",
+      "example": {
+        "code": "If 2 > 1 Then\n  TextWindow.WriteLine(\"Yes\")\nEndIf",
+        "explanation": "Shows how to use EndIf."
+      }
+    },
+    {
+      "id": "Goto",
+      "name": "Goto",
+      "description": "Jumps to a named label in the program.",
+      "example": {
+        "code": "Goto Finish\nTextWindow.WriteLine(\"Skipped\")\nFinish:\nTextWindow.WriteLine(\"Done\")",
+        "explanation": "Shows how to use Goto."
+      }
+    },
+    {
+      "id": "Sub",
+      "name": "Sub",
+      "description": "Starts a named group of instructions called a subroutine.",
+      "example": {
+        "code": "SayHello()\nSub SayHello\n  TextWindow.WriteLine(\"Hello!\")\nEndSub",
+        "explanation": "Shows how to use Sub."
+      }
+    },
+    {
+      "id": "EndSub",
+      "name": "EndSub",
+      "description": "Marks the end of a subroutine.",
+      "example": {
+        "code": "SayHello()\nSub SayHello\n  TextWindow.WriteLine(\"Hello!\")\nEndSub",
+        "explanation": "Shows how to use EndSub."
+      }
+    },
+    {
+      "id": "While",
+      "name": "While",
+      "description": "Repeats instructions while a condition is true.",
+      "example": {
+        "code": "count = 1\nWhile count <= 3\n  TextWindow.WriteLine(count)\n  count = count + 1\nEndWhile",
+        "explanation": "Shows how to use While."
+      }
+    },
+    {
+      "id": "EndWhile",
+      "name": "EndWhile",
+      "description": "Marks the end of a While loop.",
+      "example": {
+        "code": "count = 1\nWhile count <= 3\n  TextWindow.WriteLine(count)\n  count = count + 1\nEndWhile",
+        "explanation": "Shows how to use EndWhile."
+      }
+    },
+    {
+      "id": "And",
+      "name": "And",
+      "description": "Combines conditions; the result is true only if both are true.",
+      "example": {
+        "code": "age = 14\nIf age >= 13 And age <= 19 Then\n  TextWindow.WriteLine(\"Teen\")\nEndIf",
+        "explanation": "Shows how to use And."
+      }
+    },
+    {
+      "id": "Or",
+      "name": "Or",
+      "description": "Combines conditions; the result is true if either or both are true.",
+      "example": {
+        "code": "day = \"Saturday\"\nIf day = \"Saturday\" Or day = \"Sunday\" Then\n  TextWindow.WriteLine(\"Weekend\")\nEndIf",
+        "explanation": "Shows how to use Or."
+      }
+    },
+    {
+      "id": "Network",
+      "name": "Network",
+      "description": "Network operations.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "File",
+      "name": "File",
+      "description": "File operations.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Controls",
+      "name": "Controls",
+      "description": "Buttons and editable text boxes inside GraphicsWindow.",
+      "example": {
+        "code": "box = Controls.AddTextBox(10, 10)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Not",
+      "name": "Not",
+      "description": "Logical negation.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "True",
+      "name": "True",
+      "description": "Logical true.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "False",
+      "name": "False",
+      "description": "Logical false.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "TextWindow",
+      "name": "TextWindow",
+      "description": "Console output and keyboard input.",
+      "example": {
+        "code": "TextWindow.WriteLine(\"Hello!\")",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "GraphicsWindow",
+      "name": "GraphicsWindow",
+      "description": "Drawing, colors, mouse and keyboard events.",
+      "example": {
+        "code": "GraphicsWindow.DrawLine(10, 10, 100, 100)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Turtle",
+      "name": "Turtle",
+      "description": "Turtle drawing: movement, turns and pen control.",
+      "example": {
+        "code": "Turtle.Move(60)\nTurtle.TurnRight()",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Shapes",
+      "name": "Shapes",
+      "description": "Independent movable and animated shapes.",
+      "example": {
+        "code": "id = Shapes.AddRectangle(60, 40)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Math",
+      "name": "Math",
+      "description": "Mathematical functions.",
+      "example": {
+        "code": "x = Math.SquareRoot(9)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Clock",
+      "name": "Clock",
+      "description": "Local date and time.",
+      "example": {
+        "code": "TextWindow.WriteLine(Clock.Time)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Stack",
+      "name": "Stack",
+      "description": "Named last-in, first-out stacks.",
+      "example": {
+        "code": "Stack.PushValue(\"s\", 10)",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Mouse",
+      "name": "Mouse",
+      "description": "Mouse positions and button state.",
+      "example": {
+        "code": "pressed = Mouse.IsLeftButtonDown",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Timer",
+      "name": "Timer",
+      "description": "Timed events: Tick, Interval, Pause and Resume.",
+      "example": {
+        "code": "Timer.Interval = 1000",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Text",
+      "name": "Text",
+      "description": "Text length, joining and searching.",
+      "example": {
+        "code": "length = Text.GetLength(\"Szia\")",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Array",
+      "name": "Array",
+      "description": "Indexed arrays and methods for inspecting or updating them. Named operations address the same global array variables.",
+      "example": {
+        "code": "items[1] = 10",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Sound",
+      "name": "Sound",
+      "description": "Asynchronous WAV playback, selective stopping and a built-in click sound.",
+      "example": {
+        "code": "Sound.PlayClick()",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "ImageList",
+      "name": "ImageList",
+      "description": "Cached local and HTTP/HTTPS image loading.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Desktop",
+      "name": "Desktop",
+      "description": "Desktop dimensions and platform-dependent wallpaper setting.",
+      "example": {
+        "code": "w = Desktop.Width",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Flickr",
+      "name": "Flickr",
+      "description": "Reserved network image commands; not implemented.",
+      "example": {
+        "code": "",
+        "explanation": ""
+      }
+    },
+    {
+      "id": "Program",
+      "name": "Program",
+      "description": "Waiting and program termination.",
+      "example": {
+        "code": "Program.Delay(1000)",
+        "explanation": ""
+      }
+    }
+  ],
+  "language": "en",
+  "schema_version": 1,
+  "ui": {
+    "title": "Context help",
+    "hint": "Ctrl+Space: commands · F1: help",
+    "parameters": "Parameters",
+    "returns": "Returns",
+    "example": "Example",
+    "insert_example": "Insert example",
+    "method": "Method",
+    "event": "Event · assign a Sub name",
+    "property_read_write": "Property · read / write",
+    "property_read_only": "Property · read only",
+    "subroutine": "Your subroutine",
+    "language": "Language",
+    "documentation_language": "Documentation language"
+  }
+}

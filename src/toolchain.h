@@ -628,7 +628,7 @@ static int split_flags(char * text, char * * argv, int * argc, int cap) {
 }
 
 static int needs_graphics(Parser * p) {
-    for (size_t i = 0; i < p->nt; i++) if (p->t[i].kind == T_ID && (eq(p->t[i].s, "GraphicsWindow") || eq(p->t[i].s, "Turtle") || eq(p->t[i].s, "Shapes") || eq(p->t[i].s, "Mouse") || eq(p->t[i].s, "Desktop") || eq(p->t[i].s, "Sound") || eq(p->t[i].s, "ImageList"))) return 1;
+    for (size_t i = 0; i < p->nt; i++) if (p->t[i].kind == T_ID && (eq(p->t[i].s, "GraphicsWindow") || eq(p->t[i].s, "Turtle") || eq(p->t[i].s, "Shapes") || eq(p->t[i].s, "Controls") || eq(p->t[i].s, "Mouse") || eq(p->t[i].s, "Desktop") || eq(p->t[i].s, "Sound") || eq(p->t[i].s, "ImageList"))) return 1;
     return 0;
 }
 

@@ -102,6 +102,7 @@ static size_t slim_http_write(char *bytes, size_t size, size_t count, void *cont
     return slim_media_append(context, bytes, length) ? length : 0;
 }
 
+
 typedef struct {
     void *library; int attempted;
     int (*global_init)(long); void (*global_cleanup)(void);
@@ -142,11 +143,11 @@ static int slim_media_read_file(const char *path, SlimMediaBuffer *buffer) {
     return ok && buffer->size != 0;
 }
 
-static int slim_media_fetch(const char *source, SlimMediaBuffer *buffer) {
+static int slim_media_fetch_options(const char *source, SlimMediaBuffer *buffer,int network) {
     int remote = !strncmp(source, "http://", 7) || !strncmp(source, "https://", 8);
     const char *assets = getenv("SLIM_ASSET_DIR");
     if ((!assets || !*assets) && remote) assets = "assets";
-    if (assets && *assets) {
+    if (assets && *assets && !network) {
         const char *name = strrchr(source, '/'); name = name ? name + 1 : source;
         const char *backslash = strrchr(name, '\\'); if (backslash) name = backslash + 1;
         size_t length = strcspn(name, "?#"), capacity = strlen(assets) + length + 2;
@@ -179,11 +180,14 @@ static int slim_media_fetch(const char *source, SlimMediaBuffer *buffer) {
         !slim_http.setopt(request, 181, 3L) && !slim_http.setopt(request, 182, 3L);
     int result = ok ? slim_http.perform(request) : 43;
     slim_http.cleanup(request);
-    if (result || !buffer->size) {
+    if (result || (!buffer->size && !network)) {
         snprintf(slim_media_error, sizeof(slim_media_error), "%s", result ? slim_http.error(result) : "server returned an empty asset"); return 0;
     }
     return 1;
 }
+
+static int slim_media_fetch(const char *source,SlimMediaBuffer *buffer){return slim_media_fetch_options(source,buffer,0);}
+static int slim_network_fetch(const char *source,SlimMediaBuffer *buffer){return slim_media_fetch_options(source,buffer,1);}
 
 typedef struct {
     void *library; int attempted;
@@ -349,11 +353,10 @@ static uint32_t slim_alpha_over(uint32_t source, uint32_t destination) {
     return 0xFF000000u | (r<<16) | (g<<8) | b;
 }
 
-static void slim_image_draw(uint32_t *pixels, int canvas_width, int canvas_height, int id,
+static void slim_image_draw_data(uint32_t *pixels, int canvas_width, int canvas_height, const SlimImage *image,
                              double x, double y, double width, double height, double degrees) {
-    if (id < 1 || id > slim_image_count || !pixels || !isfinite(x) || !isfinite(y) ||
+    if (!image || !pixels || !isfinite(x) || !isfinite(y) ||
         !isfinite(width) || !isfinite(height) || !isfinite(degrees) || width <= 0 || height <= 0) return;
-    const SlimImage *image = slim_images + id-1;
     if (!image->pixels) return;
     double angle = fmod(degrees, 360.0) * 0.017453292519943295;
     double cosine = cos(angle), sine = sin(angle), cx = x+width/2, cy = y+height/2;
@@ -374,11 +377,17 @@ static void slim_image_draw(uint32_t *pixels, int canvas_width, int canvas_heigh
     }
 }
 
+static void slim_image_draw(uint32_t *pixels, int canvas_width, int canvas_height, int id,
+                            double x, double y, double width, double height, double degrees) {
+    if (id < 1 || id > slim_image_count) return;
+    slim_image_draw_data(pixels,canvas_width,canvas_height,slim_images+id-1,x,y,width,height,degrees);
+}
 typedef struct { char *source; float *samples; size_t frames; } SlimSound;
-typedef struct { const SlimSound *sound; size_t position; } SlimVoice;
+typedef struct { const SlimSound *sound; size_t position; int paused; } SlimVoice;
 static SlimSound slim_sounds[128];
 static SlimVoice slim_voices[64];
-static SlimSound slim_click;
+static SlimSound slim_click, slim_effects[2];
+static unsigned slim_voice_tokens[64], slim_next_voice_token;
 static int slim_sound_count, slim_audio_attempted, slim_video_started;
 static size_t slim_sound_bytes;
 static uint32_t slim_audio_device;
@@ -390,7 +399,7 @@ static void slim_audio_mix(void *unused, uint8_t *bytes, int length) {
     size_t frames = (size_t)length / (sizeof(float)*2);
     for (size_t v = 0; v < 64; v++) {
         SlimVoice *voice = slim_voices+v;
-        if (!voice->sound) continue;
+        if (!voice->sound || voice->paused) continue;
         size_t count = voice->sound->frames - voice->position;
         if (count > frames) count = frames;
         const float *input = voice->sound->samples + voice->position*2;
@@ -452,18 +461,30 @@ static SlimSound *slim_sound_load(const char *source) {
     return ok ? sound : NULL;
 }
 
-static void slim_sound_start(const SlimSound *sound) {
+static int slim_sound_start(const SlimSound *sound) {
     slim_media_sdl.LockAudioDevice(slim_audio_device);
     size_t voice = 0;
     while (voice < 64 && slim_voices[voice].sound) voice++;
     if (voice == 64) voice = 0;
-    slim_voices[voice].sound = sound; slim_voices[voice].position = 0;
+    slim_voices[voice].sound = sound; slim_voices[voice].position = 0; slim_voices[voice].paused=0;
+    if (++slim_next_voice_token >= INT_MAX) slim_next_voice_token = 1;
+    slim_voice_tokens[voice] = slim_next_voice_token;
+    int token = (int)slim_voice_tokens[voice];
     slim_media_sdl.UnlockAudioDevice(slim_audio_device);
+    return token;
 }
 static void slim_sound_play(const char *source) {
     if (!*source || !slim_audio_open()) return;
+    int resumed=0;slim_media_sdl.LockAudioDevice(slim_audio_device);
+    for(size_t i=0;i<64;i++)if(slim_voices[i].sound && slim_voices[i].paused && slim_voices[i].sound->source && !strcmp(slim_voices[i].sound->source,source)){slim_voices[i].paused=0;resumed=1;}
+    slim_media_sdl.UnlockAudioDevice(slim_audio_device);if(resumed)return;
     SlimSound *sound = slim_sound_load(source);
     if (sound) slim_sound_start(sound);
+}
+static void slim_sound_pause(const char *source) {
+    if(!slim_audio_device)return;slim_media_sdl.LockAudioDevice(slim_audio_device);
+    for(size_t i=0;i<64;i++){const SlimSound *s=slim_voices[i].sound;if(s && (!*source || (s->source && !strcmp(s->source,source))))slim_voices[i].paused=1;}
+    slim_media_sdl.UnlockAudioDevice(slim_audio_device);
 }
 static void slim_sound_stop(const char *source) {
     if (!slim_audio_device) return;
@@ -474,25 +495,48 @@ static void slim_sound_stop(const char *source) {
     }
     slim_media_sdl.UnlockAudioDevice(slim_audio_device);
 }
-static void slim_sound_click(void) {
-    if (!slim_audio_open()) return;
+static int slim_sound_start_click(void) {
+    if (!slim_audio_open()) return 0;
     if (!slim_click.samples) {
         slim_click.frames = 2400;
         slim_click.samples = calloc(slim_click.frames*2, sizeof(float));
-        if (!slim_click.samples) return;
+        if (!slim_click.samples) return 0;
         for (size_t i = 0; i < slim_click.frames; i++) {
             float value = (float)(sin(i*0.1308996938995747)*0.15*(1.0-(double)i/slim_click.frames));
             slim_click.samples[i*2] = slim_click.samples[i*2+1] = value;
         }
     }
-    slim_sound_start(&slim_click);
+    return slim_sound_start(&slim_click);
 }
 
+static void slim_sound_click(void) { (void)slim_sound_start_click(); }
+static int slim_voice_active(int token) {
+    if (!token || !slim_audio_device) return 0;
+    int active=0; slim_media_sdl.LockAudioDevice(slim_audio_device);
+    for(int i=0;i<64;i++) if(slim_voices[i].sound && slim_voice_tokens[i]==(unsigned)token) active=1;
+    slim_media_sdl.UnlockAudioDevice(slim_audio_device);return active;
+}
+static int slim_sound_effect(int effect) {
+    if(!slim_audio_open())return 0;
+    SlimSound *s=slim_effects+effect;
+    if(!s->samples) {
+        s->frames=effect?38400:48000;s->samples=calloc(s->frames*2,sizeof(float));if(!s->samples)return 0;
+        for(size_t i=0;i<s->frames;i++) {
+            double t=(double)i/48000, value=0;
+            if(effect) {
+                double notes[3]={783.99,987.77,1174.66};
+                for(int j=0;j<3;j++){double u=t-j*.12;if(u>=0)value+=sin(u*6.283185307179586*notes[j])*exp(-u*7)*.12;}
+            } else value=(sin(t*6.283185307179586*880)+.4*sin(t*6.283185307179586*1763))*exp(-t*5)*.2;
+            s->samples[i*2]=s->samples[i*2+1]=(float)value;
+        }
+    }
+    return slim_sound_start(s);
+}
 static int slim_sound_active(void) {
     if (!slim_audio_device) return 0;
     slim_media_sdl.LockAudioDevice(slim_audio_device);
     int active = 0;
-    for (size_t i = 0; i < 64; i++) if (slim_voices[i].sound) active = 1;
+    for (size_t i = 0; i < 64; i++) if (slim_voices[i].sound && !slim_voices[i].paused) active = 1;
     slim_media_sdl.UnlockAudioDevice(slim_audio_device);
     return active;
 }
@@ -514,6 +558,7 @@ static void slim_media_cleanup(void) {
     if (slim_audio_device) slim_media_sdl.CloseAudioDevice(slim_audio_device);
     for (int i = 0; i < slim_sound_count; i++) { free(slim_sounds[i].source); free(slim_sounds[i].samples); }
     free(slim_click.samples);
+    free(slim_effects[0].samples);free(slim_effects[1].samples);
     for (int i = 0; i < slim_image_count; i++) { free(slim_images[i].source); free(slim_images[i].pixels); }
     if (slim_image_library) slim_dlclose(slim_image_library);
     if (slim_png.library) slim_dlclose(slim_png.library);

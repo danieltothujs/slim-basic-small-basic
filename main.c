@@ -10,6 +10,7 @@
 #include "src/catalog.h"
 #include "src/compiler.h"
 #include "src/toolchain.h"
+#include "src/documentation.h"
 #include "src/native_editor.h"
 #include "src/self_tests.h"
 #include "src/terminal.h"

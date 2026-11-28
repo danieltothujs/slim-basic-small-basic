@@ -61,6 +61,8 @@ typedef struct {
     U32(* GetGlobalMouseState)(int *, int *);
     void(* GetWindowPosition)(SW *, int *, int *);
     void(* SetWindowPosition)(SW *, int, int);
+    int(* ShowCursor)(int);
+    int(* WarpMouseGlobal)(int,int);
     void(* HideWindow)(SW *);
     void(* SetWindowResizable)(SW *, int);
     void(* SetWindowSize)(SW *, int, int);
@@ -169,6 +171,8 @@ static int sdl_load(void) {
         { "SDL_GetGlobalMouseState", & sd.GetGlobalMouseState, sizeof(sd.GetGlobalMouseState) },
         { "SDL_GetWindowPosition", & sd.GetWindowPosition, sizeof(sd.GetWindowPosition) },
         { "SDL_SetWindowPosition", & sd.SetWindowPosition, sizeof(sd.SetWindowPosition) },
+        { "SDL_WarpMouseGlobal", & sd.WarpMouseGlobal, sizeof(sd.WarpMouseGlobal) },
+        { "SDL_ShowCursor", & sd.ShowCursor, sizeof(sd.ShowCursor) },
         { "SDL_HideWindow", & sd.HideWindow, sizeof(sd.HideWindow) },
         { "SDL_SetWindowResizable", & sd.SetWindowResizable, sizeof(sd.SetWindowResizable) },
         { "SDL_SetWindowSize", & sd.SetWindowSize, sizeof(sd.SetWindowSize) },
@@ -235,9 +239,9 @@ struct Arr {
 };
 static V * temps;
 static size_t ntemp, ctemp, temp_floor;
-static Arr * globals, * stacks, * namedarrays;
+static Arr * globals, * stacks;
 static int rt_line = 1, rt_done, callback_depth, sub_depth;
-static void(* event_handlers[5])(void);
+static void(* event_handlers[9])(void);
 static unsigned hashkey(const char * s) {
     unsigned h = 2166136261u;
     while (* s) h = (h ^ lowerpoint(codepoint(& s))) * 16777619u;
@@ -440,7 +444,9 @@ static V binary(const char * op, V a, V b) {
     }
     if (eq(op, "and")) return boolean(truth(a) && truth(b));
     if (eq(op, "or")) return boolean(truth(a) || truth(b));
-    int c = an && bn ? (x > y) - (x < y) : strcmp(textof(a), textof(b));
+    int boolean_text = (eq(textof(a), "true") || eq(textof(a), "false")) &&
+                       (eq(textof(b), "true") || eq(textof(b), "false"));
+    int c = boolean_text ? casecompare(textof(a), textof(b)) : an && bn ? (x > y) - (x < y) : strcmp(textof(a), textof(b));
     if (eq(op, "=")) return boolean(c == 0);
     if (eq(op, "<>")) return boolean(c != 0);
     if (eq(op, "<")) return boolean(c < 0);
@@ -1694,7 +1700,11 @@ typedef struct {
     double zx, zy, x, y, w, h, fromx, fromy, tox, toy, rotation;
     U32 brush, pen;
     double penwidth;
-    int ellipse, active, deleted, image;
+    int ellipse, active, deleted, image, hidden, kind, text_size, text_italic;
+    double points[6], scale_x, scale_y;
+    int opacity;
+    char *text;
+    char text_font[256];
     U32 start, duration;
 } Shape;
 static Shape * shapes;
@@ -1707,16 +1717,47 @@ static int gw_w = 640, gw_h = 480, dirty = 1;
 static U32 background = 0xffffffffu, pen = 0xff000000u, brush = 0xff0000ffu;
 static double penwidth = 1, mouse_x, mouse_y, turtle_x = 320, turtle_y = 240, turtle_angle, turtle_speed = 5;
 static int graphics_hidden;
+static char lasttext[64];
+static int mouse_right, cursor_left, cursor_top;
 static int mouse_left, turtle_visible, turtle_pen = 1, graphics_closed;
 static char gw_title[512] = "Slim Basic - GraphicsWindow", lastkey[128] = "", fg_name[64] = "Gray";
 static int timer_interval = 100, timer_paused;
 static double timer_due;
 static char font_name[256] = "Monospace";
-static int font_size = 16, font_italic, win_left = 100, win_top = 100, can_resize = 1;
+static int font_size = 16, font_italic, font_bold, win_left = 100, win_top = 100, can_resize = 1;
 static struct timespec epoch;
 static U32 last_frame, last_poll;
 static int dispatching, console_colored;
+typedef struct {
+    int kind, hidden, deleted, size, italic;
+    double x, y, w, h;
+    U32 color;
+    char *text;
+    char font[256];
+    size_t caret;
+    int select_all, multiline;
+} Control;
+static Control *controls;
+static int ncontrols, ccontrols, control_focus = -1, control_pressed = -1;
+static int last_button = -1, last_textbox = -1;
 static void pump(void);
+static void raster_text(double, double, double, const char *);
+static void controls_render(void);
+static void controls_event(const Event *);
+static void shape_extra(U32 *, const Shape *);
+static V control_id(int i) {
+    char id[40];
+    if (i < 0) return string("");
+    snprintf(id, sizeof(id), "Control%d", i+1);
+    return string(id);
+}
+static int control_index(V value) {
+    const char *id = textof(value);
+    if (strncasecmp(id, "Control", 7)) return -1;
+    char *end; long i = strtol(id+7, &end, 10);
+    return *end || i < 1 || i > ncontrols || controls[i-1].deleted ? -1 : (int)i-1;
+}
+
 static int clampi(double v, int lo, int hi) {
     if (!isfinite(v)) return lo;
     if (v < lo) return lo;
@@ -1889,8 +1930,10 @@ static void present(void) {
     memcpy(frame, canvas,(size_t) gw_w * gw_h * 4);
     for (int i = 0; i < nshapes; i++) {
         Shape * s = & shapes[i];
-        if (s->deleted) continue;
-        if (s->image) {
+        if (s->deleted || s->hidden || s->opacity==0) continue;
+        U32 *before=NULL;if(s->opacity<100){before=mem((size_t)gw_w*gw_h*4);memcpy(before,frame,(size_t)gw_w*gw_h*4);}
+        if (s->kind) { shape_extra(frame, s); }
+        else if (s->image) {
             slim_image_draw(frame, gw_w, gw_h, s->image, s->x, s->y, s->w, s->h, s->rotation);
         } else if (s->rotation != 0) {
             raster_rotated_shape(frame, s);
@@ -1901,7 +1944,12 @@ static void present(void) {
             raster_rect(frame, s->x, s->y, s->w, s->h, s->brush, 1, 1);
             raster_rect(frame, s->x, s->y, s->w, s->h, s->pen, 0, s->penwidth);
         }
+        if(before){for(int pixel=0;pixel<gw_w*gw_h;pixel++){U32 a=before[pixel],b=frame[pixel];unsigned alpha=(unsigned)s->opacity;
+            unsigned r=(((a>>16)&255)*(100-alpha)+((b>>16)&255)*alpha)/100;
+            unsigned g=(((a>>8)&255)*(100-alpha)+((b>>8)&255)*alpha)/100;
+            unsigned blue=((a&255)*(100-alpha)+(b&255)*alpha)/100;frame[pixel]=0xff000000u|(r<<16)|(g<<8)|blue;}free(before);}
     }
+    controls_render();
     if (turtle_visible) {
         double a = turtle_angle * 0.017453292519943295, dx = sin(a), dy = - cos(a);
         raster_ellipse(frame, turtle_x - 7, turtle_y - 7, 14, 14, 0xff32a852u, 1, 1);
@@ -1984,14 +2032,22 @@ static void pump(void) {
             mouse_x = e.motion.x;
             mouse_y = e.motion.y;
             mouse_left = (e.motion.state & 1) != 0;
+            mouse_right = (e.motion.state & 4) != 0;
             invoke_event(1);
         }
         if (e.type == 0x401u || e.type == 0x402u) {
             mouse_x = e.button.x;
             mouse_y = e.button.y;
             if (e.button.button == 1) mouse_left = e.type == 0x401u;
-            if (e.type == 0x401u) invoke_event(0);
+            if (e.button.button == 3) mouse_right = e.type == 0x401u;
+            controls_event(&e);
+            invoke_event(e.type == 0x401u ? 0 : 5);
         }
+        if (e.type == 0x200u && e.window.event == 13) {
+            mouse_left = mouse_right = 0; control_pressed = -1;
+        }
+        if(e.type==0x303u){snprintf(lasttext,sizeof(lasttext),"%s",e.text.text);invoke_event(8);}
+        if (e.type == 0x303u || e.type == 0x300u) controls_event(&e);
         if (e.type == 0x300u || e.type == 0x301u) {
             snprintf(lastkey, sizeof(lastkey), "%s", key_name(e.key.keysym.sym));
             invoke_event(e.type == 0x300u ? 2 : 3);
@@ -2030,10 +2086,99 @@ static void event_set(int which, void(* fn)(void)) {
     if (which == 4) {
         timer_due = elapsed_ms() + timer_interval;
         timer_paused = 0;
-    } else graphics();
+    } else {graphics();if(which==8)sd.StartTextInput();}
+}
+
+/* File helpers use UTF-8 paths and preserve empty files. */
+static char file_error[512], console_background[64]="Black", console_title[512]="Slim Basic";
+static int console_visible=1, console_left, console_top, program_argc;
+static char **program_argv;
+static V file_result(int ok) {snprintf(file_error,sizeof(file_error),"%s",ok?"":strerror(errno?errno:EIO));return string(ok?"SUCCESS":"FAILED");}
+static char *file_read_all(const char *path,size_t *length) {
+    FILE *f=slim_fopen(path,"rb");if(!f){snprintf(file_error,sizeof(file_error),"%s",strerror(errno));return NULL;}
+    char *data=mem(1);size_t size=0;char chunk[8192];size_t n;int ok=1;
+    while((n=fread(chunk,1,sizeof(chunk),f))) {if(size+n>32u*1024u*1024u){errno=EFBIG;ok=0;break;}char *p=realloc(data,size+n+1);if(!p)fatal("Out of memory");data=p;memcpy(data+size,chunk,n);size+=n;}
+    if(ferror(f))ok=0;fclose(f);if(!ok){snprintf(file_error,sizeof(file_error),"%s",strerror(errno?errno:EIO));free(data);return NULL;}
+    data[size]=0;*length=size;file_error[0]=0;return data;
+}
+static int file_write_all(const char *path,const char *data,size_t length,int append) {
+    FILE *f=slim_fopen(path,append?"ab":"wb");if(!f)return 0;
+    int ok=fwrite(data,1,length,f)==length;if(fclose(f))ok=0;return ok;
+}
+static int file_make_parents(const char *path) {
+    char *copy=dupstr(path);size_t n=strlen(copy);int ok=1;
+    for(size_t i=1;i<=n;i++)if(copy[i]=='/' || copy[i]=='\\' || !copy[i]) {char c=copy[i];copy[i]=0;
+        if(*copy && copy[i-1]!=':' && slim_path_kind(copy)!=2 && slim_make_dir(copy)) {ok=0;copy[i]=c;break;}copy[i]=c;
+    }free(copy);return ok;
+}
+static int file_delete_tree(const char *path,int depth) {
+    if(depth>128){errno=ELOOP;return 0;}
+    if(slim_is_link(path))return slim_remove_link(path)==0;
+    int n;char **list=slim_list_dir(path,&n);if(n<0)return 0;int ok=1;
+    for(int i=0;i<n;i++){size_t cap=strlen(path)+strlen(list[i])+2;char *child=mem(cap);snprintf(child,cap,"%s/%s",path,list[i]);
+        if(ok)ok=slim_path_kind(child)==2?file_delete_tree(child,depth+1):slim_unlink(child)==0;
+        free(child);free(list[i]);
+    }free(list);return ok && slim_remove_dir(path)==0;
+}
+static V file_builtin(const char *name,V *a) {
+    file_error[0]=0;
+    if(eq(name,"File.GetTemporaryFilePath")){char path[PATH_MAX];if(!slim_temp_file(path,sizeof(path))){file_result(0);return string("");}return string(path);}
+    if(eq(name,"File.GetSettingsFilePath")){const char *base=getenv("APPDATA");if(!base || !*base)base=getenv("XDG_CONFIG_HOME");if(!base || !*base)base=getenv("HOME");if(!base)base=".";
+        const char *program=program_argc?program_argv[0]:"slimbasic";const char *slash=strrchr(program,'/'),*back=strrchr(program,'\\');if(back && (!slash || back>slash))slash=back;program=slash?slash+1:program;
+        char path[PATH_MAX];snprintf(path,sizeof(path),"%s/%s.settings",base,program);return string(path);}
+    const char *path=textof(a[0]);
+    if(eq(name,"File.CreateDirectory"))return file_result(file_make_parents(path));
+    if(eq(name,"File.DeleteDirectory"))return file_result(file_delete_tree(path,0));
+    if(eq(name,"File.DeleteFile"))return file_result(!slim_unlink(path));
+    if(eq(name,"File.GetFiles") || eq(name,"File.GetDirectories")){
+        int n,count=0;char **list=slim_list_dir(path,&n);if(n<0)return file_result(0);V result={0};result.kind=3;result.a=array_new();track(result);
+        for(int i=0;i<n;i++){size_t cap=strlen(path)+strlen(list[i])+2;char *full=mem(cap);snprintf(full,cap,"%s/%s",path,list[i]);
+            if(slim_path_kind(full)==(eq(name,"File.GetDirectories")?2:1)){char index[32];snprintf(index,sizeof(index),"%d",++count);assign(&entry(result.a,index,1)->value,string(full));}free(full);free(list[i]);
+        }free(list);return result;
+    }
+    if(eq(name,"File.WriteContents") || eq(name,"File.AppendContents")) {const char *text=textof(a[1]);return file_result(file_write_all(path,text,strlen(text),eq(name,"File.AppendContents")));}
+    size_t length=0;char *data=file_read_all(path,&length);
+    if(eq(name,"File.ReadContents")){V result=string(data?data:"");free(data);return result;}
+    if(eq(name,"File.CopyFile")){if(!data)return string("FAILED");int ok=file_write_all(textof(a[1]),data,length,0);free(data);return file_result(ok);}
+    if(eq(name,"File.ReadLine")){
+        if(!data)return string("");int line=clampi(num(a[1]),1,INT_MAX);char *start=data;while(--line && *start){char *end=strchr(start,'\n');start=end?end+1:start+strlen(start);}
+        char *end=strchr(start,'\n');if(!end)end=start+strlen(start);if(end>start && end[-1]=='\r')end--;*end=0;V result=string(start);free(data);return result;
+    }
+    /* WriteLine replaces a 1-based line; InsertLine shifts the existing line. */
+    if(!data){if(slim_path_kind(path))return string("FAILED");data=dupstr("");length=0;}
+    int line=clampi(num(a[1]),1,1000000),current=1;char *start=data;
+    while(current<line && *start){char *end=strchr(start,'\n');if(!end){start+=strlen(start);current++;break;}start=end+1;current++;}
+    char *after=start;if(!eq(name,"File.InsertLine") && *after){char *end=strchr(after,'\n');after=end?end+1:after+strlen(after);}
+    const char *text=textof(a[2]);size_t pre=(size_t)(start-data),padding=line>current?(size_t)(line-current):0;
+    int separator=pre && data[pre-1]!='\n';size_t cap=pre+padding+strlen(text)+strlen(after)+3;char *out=mem(cap);memcpy(out,data,pre);size_t used=pre;
+    if(separator)out[used++]='\n';while(padding--)out[used++]='\n';memcpy(out+used,text,strlen(text));used+=strlen(text);out[used++]='\n';strcpy(out+used,after);used+=strlen(after);
+    int ok=file_write_all(path,out,used,0);free(out);free(data);return file_result(ok);
+}
+static V text_case(V value,int upper) {
+    const char *p=textof(value);size_t cap=strlen(p)*4+1;char *out=mem(cap),*w=out;
+    while(*p){unsigned c=codepoint(&p);c=upper?slim_unicode_upper(c):slim_unicode_lower(c);
+        if(c<0x80)*w++=(char)c;else if(c<0x800){*w++=(char)(0xc0|(c>>6));*w++=(char)(0x80|(c&63));}
+        else if(c<0x10000){*w++=(char)(0xe0|(c>>12));*w++=(char)(0x80|((c>>6)&63));*w++=(char)(0x80|(c&63));}
+        else {*w++=(char)(0xf0|(c>>18));*w++=(char)(0x80|((c>>12)&63));*w++=(char)(0x80|((c>>6)&63));*w++=(char)(0x80|(c&63));}}
+    *w=0;V result=string(out);free(out);return result;
 }
 
 static V property_get(const char * name) {
+    if(eq(name,"File.LastError"))return string(file_error);
+    if(eq(name,"Program.ArgumentCount"))return number(program_argc?program_argc-1:0);
+    if(eq(name,"GraphicsWindow.FontBold"))return boolean(font_bold);
+    if(eq(name,"GraphicsWindow.LastText"))return string(lasttext);
+    if(eq(name,"TextWindow.BackgroundColor"))return string(console_background);
+    if(eq(name,"TextWindow.Title"))return string(console_title);
+    if(eq(name,"TextWindow.Left"))return number(console_left);
+    if(eq(name,"TextWindow.Top"))return number(console_top);
+    if(eq(name,"Clock.Millisecond")){struct timespec t;timespec_get(&t,TIME_UTC);return number(t.tv_nsec/1000000);}
+
+    if (eq(name, "Controls.LastClickedButton")) return control_id(last_button);
+    if (eq(name, "Controls.LastTypedTextBox")) return control_id(last_textbox);
+    if (eq(name, "TextWindow.CursorLeft")) return number(cursor_left);
+    if (eq(name, "TextWindow.CursorTop")) return number(cursor_top);
+    if (eq(name, "Mouse.IsRightButtonDown")) return boolean(mouse_right);
     if (eq(name, "Timer.Interval")) return number(timer_interval);
     if (eq(name, "Mouse.MouseX") || eq(name, "Mouse.MouseY")) {
         graphics();
@@ -2091,6 +2236,7 @@ static V property_get(const char * name) {
         struct tm tmv;
         slim_localtime(& t, & tmv);
         const char * p = name + 6;
+        if (eq(p,"WeekDay"))return number(tmv.tm_wday+1);
         if (eq(p, "hour")) return number(tmv.tm_hour);
         if (eq(p, "minute")) return number(tmv.tm_min);
         if (eq(p, "second")) return number(tmv.tm_sec);
@@ -2106,6 +2252,21 @@ static V property_get(const char * name) {
 }
 
 static void property_set(const char * name, V v) {
+    if(eq(name,"Mouse.MouseX") || eq(name,"Mouse.MouseY")){graphics();if(gw){int x=0,y=0;sd.GetGlobalMouseState(&x,&y);if(eq(name,"Mouse.MouseX"))x=clampi(num(v),-100000,100000);else y=clampi(num(v),-100000,100000);sd.WarpMouseGlobal(x,y);}return;}
+
+    if(eq(name,"GraphicsWindow.FontBold")){font_bold=truth(v);return;}
+    if(eq(name,"TextWindow.BackgroundColor")){snprintf(console_background,sizeof(console_background),"%s",textof(v));if(isatty(STDOUT_FILENO)||getenv("SLIM_COLOR")){U32 c=color(v);printf("\033[48;2;%u;%u;%um",(c>>16)&255,(c>>8)&255,c&255);console_colored=1;}return;}
+    if(eq(name,"TextWindow.Title")){snprintf(console_title,sizeof(console_title),"%s",textof(v));slim_console_title(console_title);return;}
+    if(eq(name,"TextWindow.Left")||eq(name,"TextWindow.Top")){if(eq(name,"TextWindow.Left"))console_left=clampi(num(v),-100000,100000);else console_top=clampi(num(v),-100000,100000);slim_console_position(console_left,console_top);return;}
+
+    if (eq(name, "TextWindow.CursorLeft") || eq(name, "TextWindow.CursorTop")) {
+        if (eq(name, "TextWindow.CursorLeft")) cursor_left = clampi(num(v), 0, 32766);
+        else cursor_top = clampi(num(v), 0, 32766);
+        if (isatty(STDOUT_FILENO) || getenv("SLIM_COLOR")) {
+            printf("\033[%d;%dH", cursor_top+1, cursor_left+1); fflush(stdout);
+        }
+        return;
+    }
     if (graphics_hidden && !gw) {
         if (eq(name, "GraphicsWindow.Width")) {
             gw_w = clampi(num(v), 1, 4096);
@@ -2280,6 +2441,7 @@ static Shape * shape_by(V v) {
 }
 
 static void raster_text(double x, double y, double width, const char * text) {
+    if(font_bold)slim_vector_text(canvas,gw_w,gw_h,x+1,y,width,text,font_size,font_italic,brush,font_name);
     if (slim_vector_text(canvas, gw_w, gw_h, x, y, width, text, font_size, font_italic, brush, font_name)) {
         dirty = 1;
         return;
@@ -2294,7 +2456,7 @@ static void raster_text(double x, double y, double width, const char * text) {
             if (cp == '\n') continue;
         }
         int gi = font_index(cp);
-        for (int dy = 0; dy < scale; dy++) for (int dx = 0; dx < advance; dx++) if (glyphs[gi][dy * 16 / scale] & (128 >> (dx * 8 / advance))) pixel(canvas, xx + dx + (font_italic ? (scale - dy) / 4 : 0), yy + dy, brush);
+        for (int dy = 0; dy < scale; dy++) for (int dx = 0; dx < advance; dx++) if (glyphs[gi][dy * 16 / scale] & (128 >> (dx * 8 / advance))) {int px=xx+dx+(font_italic?(scale-dy)/4:0);pixel(canvas,px,yy+dy,brush);if(font_bold)pixel(canvas,px+1,yy+dy,brush);}
         xx += advance;
     }
     dirty = 1;
@@ -2324,8 +2486,276 @@ static V remove_array_value(const char * name, V key) {
     return (V) { 0 };
 }
 
+/* Raster primitives retain local vertices, including negative coordinates. */
+static double triangle_edge(double ax, double ay, double bx, double by, double x, double y) {
+    return (bx-ax)*(y-ay)-(by-ay)*(x-ax);
+}
+static void raster_triangle(U32 *pixels, const double *p, U32 c, int fill, double width) {
+    for (int i = 0; i < 6; i++) if (!isfinite(p[i])) return;
+    double area = triangle_edge(p[0],p[1],p[2],p[3],p[4],p[5]);
+    if (!fill || area == 0) {
+        for (int i = 0; i < 3; i++) { int j = (i+1)%3; raster_line(pixels,p[2*i],p[2*i+1],p[2*j],p[2*j+1],c,width); }
+        return;
+    }
+    int l = slim_clip_coordinate(floor(fmin(p[0],fmin(p[2],p[4]))),gw_w);
+    int r = slim_clip_coordinate(ceil(fmax(p[0],fmax(p[2],p[4]))),gw_w);
+    int t = slim_clip_coordinate(floor(fmin(p[1],fmin(p[3],p[5]))),gw_h);
+    int b = slim_clip_coordinate(ceil(fmax(p[1],fmax(p[3],p[5]))),gw_h);
+    for (int y = t; y < b; y++) for (int x = l; x < r; x++) {
+        double a = triangle_edge(p[0],p[1],p[2],p[3],x+.5,y+.5);
+        double d = triangle_edge(p[2],p[3],p[4],p[5],x+.5,y+.5);
+        double e = triangle_edge(p[4],p[5],p[0],p[1],x+.5,y+.5);
+        if ((a>=0 && d>=0 && e>=0) || (a<=0 && d<=0 && e<=0)) pixel(pixels,x,y,c);
+    }
+}
+/* Temporarily bind the existing text rasterizer to the composition buffer.
+ * No event dispatch occurs during composition. */
+static void overlay_text(U32 *pixels, double x, double y, double width, const char *text,
+                         int size, int italic, U32 color_value, const char *font) {
+    U32 *saved = canvas, oldbrush = brush;
+    int oldsize = font_size, olditalic = font_italic, oldbold=font_bold;
+    char oldfont[256]; memcpy(oldfont,font_name,sizeof(oldfont));
+    canvas = pixels; brush = color_value; font_size = size; font_italic = italic; font_bold=strstr(font," Bold")!=NULL;
+    snprintf(font_name,sizeof(font_name),"%s",font);
+    raster_text(x,y,width,text);
+    canvas = saved; brush = oldbrush; font_size = oldsize; font_italic = olditalic; font_bold=oldbold;
+    memcpy(font_name,oldfont,sizeof(font_name));
+}
+static void text_extent(const char *text, int size, int italic, const char *font, int *w, int *h) {
+    if (slim_vector_measure(text,size,italic,font,w,h)) return;
+    int count=0, longest=0, lines=1;
+    while(*text) {unsigned cp=codepoint(&text);if(cp=='\n'){if(count>longest)longest=count;count=0;lines++;}else count++;}
+    if(count>longest)longest=count;
+    *w=longest*((size+1)/2)+(italic?size/4:0);*h=lines*(size+2);
+}
+static void shape_extra(U32 *pixels, const Shape *sh) {
+    if (sh->kind == 3) {
+        /* Render text to a transparent image so the same zoom/rotation path
+         * used by image shapes also handles text. */
+        int size = sh->text_size, w, h;
+        text_extent(sh->text,size,sh->text_italic,sh->text_font,&w,&h);
+        w=clampi((double)w+2,1,4096); h=clampi((double)h+2,1,4096);
+        U32 *tmp = mem((size_t)w*h*4);
+        int oldw = gw_w, oldh = gw_h; gw_w = w; gw_h = h;
+        overlay_text(tmp,0,0,0,sh->text,size,sh->text_italic,sh->brush,sh->text_font);
+        gw_w = oldw; gw_h = oldh;
+        SlimImage image = {0};
+        image.pixels = tmp; image.width = w; image.height = h;
+        slim_image_draw_data(pixels,gw_w,gw_h,&image,sh->x,sh->y,w*sh->scale_x,h*sh->scale_y,sh->rotation);
+        free(tmp); return;
+    }
+    int n = sh->kind == 1 ? 3 : 2;
+    double p[6], l=sh->points[0], r=l, t=sh->points[1], b=t;
+    for (int i=1;i<n;i++) { l=fmin(l,sh->points[2*i]); r=fmax(r,sh->points[2*i]); t=fmin(t,sh->points[2*i+1]); b=fmax(b,sh->points[2*i+1]); }
+    double cx=(l+r)*sh->scale_x/2, cy=(t+b)*sh->scale_y/2;
+    double angle=sh->rotation*0.017453292519943295, c=cos(angle), s=sin(angle);
+    for (int i=0;i<n;i++) {
+        double x=sh->points[2*i]*sh->scale_x-cx, y=sh->points[2*i+1]*sh->scale_y-cy;
+        p[2*i]=sh->x+cx+c*x-s*y; p[2*i+1]=sh->y+cy+s*x+c*y;
+    }
+    if (n==2) raster_line(pixels,p[0],p[1],p[2],p[3],sh->pen,sh->penwidth);
+    else { raster_triangle(pixels,p,sh->brush,1,1); raster_triangle(pixels,p,sh->pen,0,sh->penwidth); }
+}
+static void controls_render(void) {
+    for (int i=0;i<ncontrols;i++) {
+        Control *c=controls+i;
+        if (c->deleted || c->hidden) continue;
+        raster_rect(frame,c->x,c->y,c->w,c->h,c->kind==1 ? (control_pressed==i ? 0xffccccccu : 0xffeeeeeeu) : 0xffffffffu,1,1);
+        raster_rect(frame,c->x,c->y,c->w,c->h,control_focus==i ? 0xff2878d0u : 0xff666666u,0,1);
+        /* Text is composed separately and clipped to the control interior. */
+        U32 *tmp=mem((size_t)gw_w*gw_h*4);
+        memcpy(tmp,frame,(size_t)gw_w*gw_h*4);
+        const char *display=c->text;
+        size_t view_start=0;
+        if (c->kind==2 && !c->multiline) {
+            /* Keep the caret visible when text is wider than the box. */
+            size_t start=0; int visible=clampi((c->w-12)/fmax(1,c->size),1,4096);
+            const char *walk=c->text; int before=0;
+            while ((size_t)(walk-c->text)<c->caret && *walk) { codepoint(&walk); before++; }
+            walk=c->text;
+            for (int j=0;j<before-visible;j++) codepoint(&walk);
+            start=(size_t)(walk-c->text); display=c->text+start;view_start=start;
+        }
+        if(c->select_all && control_focus==i) raster_rect(tmp,c->x+3,c->y+2,c->w-6,c->h-4,0xff2878d0u,1,1);
+        overlay_text(tmp,c->x+5,c->y+4,c->multiline?c->w-12:0,display,c->size,c->italic,c->select_all && control_focus==i?0xffffffffu:c->color,c->font);
+        int l=clampi(c->x+2,0,gw_w), r=clampi(c->x+c->w-2,0,gw_w), t=clampi(c->y+2,0,gw_h), b=clampi(c->y+c->h-2,0,gw_h);
+        for (int y=t;y<b;y++) for (int x=l;x<r;x++) frame[y*gw_w+x]=tmp[y*gw_w+x];
+        free(tmp);
+        if (control_focus==i && c->kind==2 && !c->select_all) {
+            size_t length=c->caret-view_start;
+            char *prefix=mem(length+1);memcpy(prefix,display,length);
+            int width,height;text_extent(prefix,c->size,c->italic,c->font,&width,&height);free(prefix);
+            double x=fmin(c->x+c->w-3,c->x+5+width);
+            raster_line(frame,x,c->y+3,x,c->y+c->h-4,0xff2878d0u,1);
+        }
+    }
+}
+static int control_hit(int x,int y) {
+    for (int i=ncontrols-1;i>=0;i--) { Control *c=controls+i;
+        if (!c->hidden && !c->deleted && x>=c->x && y>=c->y && x<c->x+c->w && y<c->y+c->h) return i;
+    }
+    return -1;
+}
+static void controls_event(const Event *e) {
+    if ((e->type==0x401u || e->type==0x402u) && e->button.button==1) {
+        int hit=control_hit(e->button.x,e->button.y);
+        if (e->type==0x401u) { control_focus=hit; control_pressed=hit; if(hit>=0) controls[hit].caret=strlen(controls[hit].text); }
+        else { int clicked=control_pressed; control_pressed=-1;
+            if (hit>=0 && clicked==hit && controls[hit].kind==1) { last_button=hit; invoke_event(6); }
+        }
+        dirty=1; return;
+    }
+    int i=control_focus;
+    if (e->type==0x300u && e->key.keysym.sym==9 && ncontrols) {
+        for (int j=1;j<=ncontrols;j++) { int next=(i+j+ncontrols)%ncontrols; if (!controls[next].deleted && !controls[next].hidden) { control_focus=next; dirty=1; break; } }
+        return;
+    }
+    if (i<0 || controls[i].deleted || controls[i].hidden) return;
+    Control *c=controls+i;
+    if (c->kind==1) { if(e->type==0x300u && !e->key.repeat && (e->key.keysym.sym==13 || e->key.keysym.sym==32)) {last_button=i; invoke_event(6);} return; }
+    int changed=0;
+    if (e->type==0x303u) {
+        size_t n=strlen(c->text), add=strlen(e->text.text);
+        if (c->select_all) { c->text[0]=0; n=c->caret=0; c->select_all=0; }
+        if (n+add<=65536) { char *text=realloc(c->text,n+add+1); if(!text) fatal("Out of memory"); c->text=text;
+            memmove(text+c->caret+add,text+c->caret,n-c->caret+1); memcpy(text+c->caret,e->text.text,add); c->caret+=add; changed=add!=0;
+        }
+    } else if (e->type==0x300u) {
+        int k=e->key.keysym.sym;
+        if ((e->key.keysym.mod & 0xc0) && (k=='a' || k=='A')) c->select_all=1;
+        else if(k==13 && c->multiline){size_t n=strlen(c->text);char *text=realloc(c->text,n+2);if(!text)fatal("Out of memory");c->text=text;memmove(text+c->caret+1,text+c->caret,n-c->caret+1);text[c->caret++]='\n';changed=1;}
+        else if(k==8 || k==127) {
+            size_t start=c->caret,end=start;
+            if(c->select_all) {start=0;end=strlen(c->text);c->select_all=0;}
+            else if(k==8 && start) {start--;while(start && ((unsigned char)c->text[start]&0xc0)==0x80) start--;}
+            else if(k==127 && c->text[end]) {const char *p=c->text+end;codepoint(&p);end=(size_t)(p-c->text);}
+            if(end>start) {memmove(c->text+start,c->text+end,strlen(c->text+end)+1);c->caret=start;changed=1;}
+        } else if(k==1073741904) {if(c->caret) {c->caret--;while(c->caret && ((unsigned char)c->text[c->caret]&0xc0)==0x80)c->caret--;}c->select_all=0;}
+        else if(k==1073741903) {const char *p=c->text+c->caret;if(*p)codepoint(&p);c->caret=(size_t)(p-c->text);c->select_all=0;}
+        else if(k==1073741898) {c->caret=0;c->select_all=0;}
+        else if(k==1073741901) {c->caret=strlen(c->text);c->select_all=0;}
+    }
+    dirty=1;
+    if(changed) {last_textbox=i;invoke_event(7);}
+}
+static V controls_builtin(const char *name, V *a) {
+    if (eq(name,"Controls.AddButton") || eq(name,"Controls.AddTextBox") || eq(name,"Controls.AddMultiLineTextBox")) {
+        int button=eq(name,"Controls.AddButton");
+        if(ncontrols==ccontrols) {ccontrols=ccontrols?ccontrols*2:32;Control *p=realloc(controls,(size_t)ccontrols*sizeof(*p));if(!p)fatal("Out of memory");controls=p;}
+        Control c={0};c.kind=button?1:2;c.multiline=eq(name,"Controls.AddMultiLineTextBox");c.text=dupstr(button?textof(a[0]):"");
+        c.x=num(a[button?1:0]);c.y=num(a[button?2:1]);c.size=font_size;c.italic=font_italic;c.color=brush;
+        snprintf(c.font,sizeof(c.font),"%.240s%s",font_name,font_bold?" Bold":"");
+        c.w=button?fmax(60,strlen(c.text)*font_size*.65+20):160;c.h=c.multiline?100:font_size+14;
+        c.caret=strlen(c.text);controls[ncontrols++]=c;sd.StartTextInput();dirty=1;return control_id(ncontrols-1);
+    }
+    int i=control_index(a[0]);Control *c=i>=0?controls+i:NULL;
+    if(eq(name,"Controls.GetButtonCaption"))return string(c && c->kind==1?c->text:"");
+    if(eq(name,"Controls.SetButtonCaption") && c && c->kind==1){free(c->text);c->text=dupstr(textof(a[1]));dirty=1;return (V){0};}
+    if(eq(name,"Controls.GetTextBoxText")) return string(c && c->kind==2?c->text:"");
+    if(!c)return (V){0};
+    if(eq(name,"Controls.SetTextBoxText") && c->kind==2) {free(c->text);c->text=dupstr(textof(a[1]));c->caret=strlen(c->text);c->select_all=0;last_textbox=i;dirty=1;invoke_event(7);return (V){0};}
+    else if(eq(name,"Controls.SetSize")) {c->w=clampi(num(a[1]),1,4096);c->h=clampi(num(a[2]),1,4096);}
+    else if(eq(name,"Controls.Move")) {c->x=num(a[1]);c->y=num(a[2]);}
+    else if(eq(name,"Controls.Remove")) {c->deleted=1;free(c->text);c->text=NULL;}
+    else if(eq(name,"Controls.HideControl")) c->hidden=1;
+    else if(eq(name,"Controls.ShowControl")) c->hidden=0;
+    if(c->deleted || c->hidden) {if(control_focus==i)control_focus=-1;if(control_pressed==i)control_pressed=-1;}
+    dirty=1;return (V){0};
+}
+
+
+/* Common Music Macro Language notes, accidentals, octave, length and tempo. */
+static void slim_music(const char *notes) {
+    int octave=4,length=4,tempo=120,articulation=0;
+    while(*notes && !rt_done){int c=toupper((unsigned char)*notes++);if(isspace(c))continue;
+        if(c=='<'){if(octave>0)octave--;continue;}if(c=='>'){if(octave<8)octave++;continue;}
+        if(c=='M'){int mode=toupper((unsigned char)*notes);if(mode){notes++;articulation=mode=='S'?1:mode=='L'?2:0;}continue;}
+        if(c=='O'||c=='L'||c=='T'){char *end;long n=strtol(notes,&end,10);if(end==notes)continue;notes=end;if(c=='O')octave=clampi(n,0,8);if(c=='L')length=clampi(n,1,64);if(c=='T')tempo=clampi(n,32,255);continue;}
+        int semitone=c=='C'?0:c=='D'?2:c=='E'?4:c=='F'?5:c=='G'?7:c=='A'?9:c=='B'?11:-1;
+        if(semitone<0 && c!='P' && c!='R' && c!='N')continue;
+        if(*notes=='#'||*notes=='+'){semitone++;notes++;}else if(*notes=='-'){semitone--;notes++;}
+        char *end;long n=strtol(notes,&end,10);int duration=length;double frequency=0;
+        if(c=='N'){if(end==notes)continue;notes=end;if(n>0)frequency=440*pow(2,((double)n-46)/12);}
+        else {if(end!=notes){duration=clampi(n,1,64);notes=end;}if(c!='P'&&c!='R')frequency=440*pow(2,(octave*12+semitone-57)/12.);}
+        double seconds=240.0/tempo/duration,extra=seconds/2;while(*notes=='.'){seconds+=extra;extra/=2;notes++;}
+        if(!frequency || !slim_audio_open()){delay_ms(seconds*1000);continue;}
+        SlimSound tone={0};tone.frames=(size_t)(seconds*48000);tone.samples=mem(tone.frames*2*sizeof(float));
+        double gate=articulation==2?1:articulation==1?.75:.875;
+        for(size_t i=0;i<tone.frames;i++){double t=(double)i/48000,envelope=fmin(1,t/.005)*fmax(0,fmin(1,(seconds*gate-t)/.01));float value=(float)(.2*sin(6.283185307179586*frequency*t)*envelope);tone.samples[2*i]=tone.samples[2*i+1]=value;}
+        int voice=slim_sound_start(&tone);while(!rt_done && slim_voice_active(voice))delay_ms(5);
+        /* Detach a voice before releasing its samples if execution was stopped. */
+        slim_media_sdl.LockAudioDevice(slim_audio_device);for(size_t i=0;i<64;i++)if(slim_voices[i].sound==&tone)slim_voices[i].sound=NULL;slim_media_sdl.UnlockAudioDevice(slim_audio_device);free(tone.samples);
+    }
+}
+
+static V read_key(void){
+    char bytes[5]={0};int count=0,needed=1;slim_key_mode(1);
+    while(!rt_done && count<needed){pump();int ready=slim_stdin_ready();if(ready<0 && errno==EINTR)continue;if(ready<0)break;if(!ready)continue;
+        unsigned char c;if(read(STDIN_FILENO,&c,1)!=1)break;bytes[count++]=(char)c;if(count==1)needed=c<128?1:(c&0xe0)==0xc0?2:(c&0xf0)==0xe0?3:(c&0xf8)==0xf0?4:1;
+    }slim_key_mode(0);return string(bytes);
+}
 static V builtin(const char * name, int argc, V * a) {
+    if(eq(name,"Desktop.SetWallPaper")){if(!slim_set_wallpaper(textof(a[0])))fputs("Slim Basic: wallpaper could not be set (requires Windows or a GNOME/Cinnamon desktop with gsettings).\n",stderr);return (V){0};}
+    if (!strncasecmp(name,"File.",5)) return file_builtin(name,a);
+    if (eq(name,"Network.GetWebPageContents") || eq(name,"Network.DownloadFile")) {
+        const char *url=textof(a[0]);if(strncmp(url,"http://",7) && strncmp(url,"https://",8))return string("");
+        SlimMediaBuffer b={0};if(!slim_network_fetch(url,&b)){free(b.data);return string("");}
+        V result;
+        if(eq(name,"Network.DownloadFile")){char path[PATH_MAX];int ok=slim_temp_file(path,sizeof(path));if(ok && !file_write_all(path,(char*)b.data,b.size,0)){slim_unlink(path);ok=0;}result=string(ok?path:"");}
+        else {char *text=mem(b.size+1);memcpy(text,b.data,b.size);result=string(text);free(text);}free(b.data);return result;
+    }
+    if (eq(name,"Program.GetArgument")){int i=clampi(num(a[0]),0,INT_MAX);return string(i>0 && i<program_argc?program_argv[i]:"");}
+    if (eq(name,"Math.NaturalLog"))return number(log(num(a[0])));
+    if (eq(name,"Math.Log"))return number(log10(num(a[0])));
+    if (eq(name,"Math.Tan"))return number(tan(num(a[0])));
+    if (eq(name,"Math.ArcSin"))return number(asin(num(a[0])));
+    if (eq(name,"Math.ArcCos"))return number(acos(num(a[0])));
+    if (eq(name,"Math.ArcTan"))return number(atan(num(a[0])));
+    if (eq(name,"Math.DoubleToDecimal"))return number(num(a[0]));
+    if (eq(name,"Text.ConvertToLowerCase") || eq(name,"Text.ConvertToUpperCase"))return text_case(a[0],eq(name,"Text.ConvertToUpperCase"));
+    if (eq(name,"Text.StartsWith") || eq(name,"Text.EndsWith")){const char *x=textof(a[0]),*y=textof(a[1]);size_t n=strlen(x),m=strlen(y);return boolean(n>=m && !memcmp(x+(eq(name,"Text.EndsWith") && n>=m?n-m:0),y,m));}
+    if (eq(name,"Text.GetSubTextToEnd"))return builtin("Text.GetSubText",3,(V[]){a[0],a[1],number(INT_MAX)});
+    if (eq(name,"Array.IsArray"))return boolean(a[0].a!=NULL);
+    if (eq(name,"Array.ContainsIndex"))return boolean(a[0].a && entry(a[0].a,textof(a[1]),0)!=NULL);
+    if (eq(name,"Array.ContainsValue")){if(a[0].a)for(int i=0;i<127;i++)for(Entry *e=a[0].a->bucket[i];e;e=e->next)if(truth(binary("=",e->value,a[1])))return boolean(1);return boolean(0);}
+    if (eq(name,"Array.GetAllIndices")){V result={0};result.kind=3;result.a=array_new();track(result);int count=0;if(a[0].a)for(int i=0;i<127;i++)for(Entry *e=a[0].a->bucket[i];e;e=e->next){char key[32];snprintf(key,sizeof(key),"%d",++count);assign(&entry(result.a,key,1)->value,string(e->key));}return result;}
+    if (eq(name,"Array.RemoveValue"))return remove_array_value(textof(a[0]),a[1]);
+    if (eq(name,"TextWindow.Show")){console_visible=1;slim_console_window(1);return (V){0};}
+    if (eq(name,"TextWindow.Hide")){console_visible=0;slim_console_window(0);return (V){0};}
+    if (eq(name,"TextWindow.VerifyAccess"))return (V){0};
+    if(eq(name,"TextWindow.ReadKey"))return read_key();
+    if (eq(name,"TextWindow.Pause") || eq(name,"TextWindow.PauseIfVisible") || eq(name,"TextWindow.PauseWithoutMessage")){
+        if(!eq(name,"TextWindow.PauseIfVisible") || console_visible){if(!eq(name,"TextWindow.PauseWithoutMessage"))fputs("Press any key to continue...",stdout);read_key();}return (V){0};}
+    if (eq(name,"Mouse.HideCursor") || eq(name,"Mouse.ShowCursor")){graphics();sd.ShowCursor(eq(name,"Mouse.ShowCursor"));return (V){0};}
+    if (eq(name,"ImageList.GetWidthOfImage") || eq(name,"ImageList.GetHeightOfImage")){int id=slim_image_load(textof(a[0]));return number(id?(eq(name,"ImageList.GetWidthOfImage")?slim_images[id-1].width:slim_images[id-1].height):0);}
+    if (eq(name,"Shapes.GetOpacity") || eq(name,"Shapes.SetOpacity")){Shape *s=shape_by(a[0]);if(eq(name,"Shapes.GetOpacity"))return number(s?s->opacity:0);if(s){s->opacity=clampi(num(a[1]),0,100);dirty=1;}return (V){0};}
+    if (eq(name,"Sound.PlayAndWait")){SlimSound *s=slim_audio_open()?slim_sound_load(textof(a[0])):NULL;int voice=s?slim_sound_start(s):0;while(!rt_done && slim_voice_active(voice))delay_ms(5);return (V){0};}
+    if (eq(name,"Sound.Pause")){slim_sound_pause(textof(a[0]));return (V){0};}
+    if (eq(name,"Sound.PlayMusic")){slim_music(textof(a[0]));return (V){0};}
+    if (eq(name,"Turtle.MoveTo")){graphics();double x=num(a[0]),y=num(a[1]);double dx=x-turtle_x,dy=y-turtle_y;if(dx || dy)turtle_angle=atan2(dx,-dy)*57.29577951308232;return builtin("Turtle.Move",1,(V[]){number(hypot(dx,dy))});}
+
     (void) argc;
+    if (eq(name, "Math.GetRadians")) return number(num(a[0])*0.017453292519943295);
+    if (eq(name, "Math.GetDegrees")) return number(num(a[0])/0.017453292519943295);
+    if (eq(name, "Text.GetCharacterCode")) {
+        const char *t = textof(a[0]); return number(*t ? codepoint(&t) : 0);
+    }
+    if (eq(name, "Text.GetCharacter")) {
+        double value = num(a[0]);
+        if (!isfinite(value) || value < 1 || value > 0x10ffff) return string("");
+        unsigned c = (unsigned)value; char b[5] = {0};
+        if (c >= 0xd800 && c <= 0xdfff) return string("");
+        if (c < 0x80) b[0] = (char)c;
+        else if (c < 0x800) { b[0] = 0xc0 | (c>>6); b[1] = 0x80 | (c&63); }
+        else if (c < 0x10000) { b[0] = 0xe0 | (c>>12); b[1] = 0x80 | ((c>>6)&63); b[2] = 0x80 | (c&63); }
+        else { b[0] = 0xf0 | (c>>18); b[1] = 0x80 | ((c>>12)&63); b[2] = 0x80 | ((c>>6)&63); b[3] = 0x80 | (c&63); }
+        return string(b);
+    }
+    if (eq(name, "Stack.GetCount")) {
+        Entry *e = stacks ? entry(stacks, textof(a[0]), 0) : NULL;
+        Entry *count = e && e->value.a ? entry(e->value.a, "count", 0) : NULL;
+        return number(count ? num(count->value) : 0);
+    }
     if (eq(name, "Timer.Pause")) {
         timer_paused = 1;
         return (V) { 0 };
@@ -2384,12 +2814,9 @@ static V builtin(const char * name, int argc, V * a) {
         return number(count);
     }
     if (eq(name, "Array.SetValue") || eq(name, "Array.GetValue")) {
-        if (!namedarrays) namedarrays = array_new();
-        V * v = & entry(namedarrays, textof(a[0]), 1)->value;
-        if (!v->a) {
-            v->a = array_new();
-            v->kind = 3;
-        }
+        V *v=refvar(textof(a[0]),NULL,0);
+        if(!v->a){if(eq(name,"Array.GetValue"))return (V){0};assign(v,(V){0});v->a=array_new();v->kind=3;}
+        else if(eq(name,"Array.SetValue") && v->a->refs>1){Arr *copy=array_copy(v->a);release(*v);v->a=copy;}
         Entry * e = entry(v->a, textof(a[1]), eq(name, "Array.SetValue"));
         if (eq(name, "Array.SetValue")) {
             assign(& e->value, a[2]);
@@ -2400,6 +2827,18 @@ static V builtin(const char * name, int argc, V * a) {
     if (eq(name, "Sound.Play")) { slim_sound_play(textof(a[0])); return (V){0}; }
     if (eq(name, "Sound.Stop")) { slim_sound_stop(textof(a[0])); return (V){0}; }
     if (eq(name, "Sound.PlayClick")) { slim_sound_click(); return (V){0}; }
+    if (eq(name, "Sound.PlayClickAndWait")) {
+        int voice = slim_sound_start_click();
+        while (!rt_done && slim_voice_active(voice)) delay_ms(5);
+        return (V){0};
+    }
+    if (!strncasecmp(name, "Sound.Play", 10)) {
+        int effect = !strncasecmp(name+10, "BellRing", 8) ? 0 : 1;
+        int voice = slim_sound_effect(effect);
+        if (strstr(name, "AndWait") || strstr(name, "andwait") || eq(name, "Sound.PlayBellRingAndWait") || eq(name, "Sound.PlayChimeAndWait") || eq(name, "Sound.PlayChimesAndWait"))
+            while (!rt_done && slim_voice_active(voice)) delay_ms(5);
+        return (V){0};
+    }
     if (eq(name, "Shapes.Rotate")) {
         Shape *shape = shape_by(a[0]);
         if (shape && isfinite(num(a[1]))) { shape->rotation = fmod(num(a[1]), 360.0); dirty = 1; }
@@ -2410,20 +2849,32 @@ static V builtin(const char * name, int argc, V * a) {
         if (!image) return string("");
         char id[32]; snprintf(id, sizeof(id), "Image%d", image); return string(id);
     }
+    if(eq(name,"GraphicsWindow.GetPixel")){graphics();int x=clampi(num(a[0]),-1,gw_w),y=clampi(num(a[1]),-1,gw_h);if(x<0||x>=gw_w||y<0||y>=gw_h)return string("");char b[16];snprintf(b,sizeof(b),"#%06X",canvas[y*gw_w+x]&0xffffff);return string(b);}
     if (eq(name, "GraphicsWindow.GetColorFromRGB")) {
         char b[16];
         snprintf(b, sizeof(b), "#%02X%02X%02X", clampi(num(a[0]), 0, 255), clampi(num(a[1]), 0, 255), clampi(num(a[2]), 0, 255));
         return string(b);
     }
     if (eq(name, "textwindow.write") || eq(name, "textwindow.writeline")) {
-        fputs(textof(a[0]), stdout);
+        const char *out = textof(a[0]), *walk = out;
+        while (*walk) {
+            unsigned c = codepoint(&walk);
+            if (c == '\n') { cursor_top++; cursor_left = 0; }
+            else if (c == '\r') cursor_left = 0;
+            else if (c == '\t') cursor_left = (cursor_left/8+1)*8;
+            else if (c == '\b') { if (cursor_left) cursor_left--; }
+            else cursor_left++;
+        }
+        if (eq(name, "textwindow.writeline")) { cursor_top++; cursor_left = 0; }
+        fputs(out, stdout);
         if (eq(name, "textwindow.writeline")) fputc('\n', stdout);
         fflush(stdout);
         return (V) { 0 };
     }
     if (eq(name, "textwindow.read") || eq(name, "textwindow.readnumber")) return read_console(eq(name, "textwindow.readnumber"));
     if (eq(name, "textwindow.clear")) {
-        if (isatty(1)) fputs("\033[2J\033[H", stdout);
+        cursor_left = cursor_top = 0;
+        if (isatty(1) || getenv("SLIM_COLOR")) fputs("\033[2J\033[H", stdout);
         return (V) { 0 };
     }
     if (eq(name, "program.delay")) {
@@ -2482,7 +2933,7 @@ static V builtin(const char * name, int argc, V * a) {
         assign(count, number(n - 1));
         return v;
     }
-    if (eq(name, "desktop.setwallpaper") || eq(name, "flickr.getrandompicture") || eq(name, "flickr.getpictureofmoment")) {
+    if (eq(name, "flickr.getrandompicture") || eq(name, "flickr.getpictureofmoment")) {
         fprintf(stderr, "Unsupported platform/network feature: %s (ignored)\n", name);
         return string("");
     }
@@ -2519,6 +2970,38 @@ static V builtin(const char * name, int argc, V * a) {
         }
         return (V){0};
     }
+    if (!strncasecmp(name, "Controls.", 9)) return controls_builtin(name, a);
+    if (eq(name, "Shapes.AddTriangle") || eq(name, "Shapes.AddLine") || eq(name, "Shapes.AddText")) {
+        V id = builtin("Shapes.AddRectangle", 2, (V[]){number(1), number(1)});
+        Shape *sh = shape_by(id);
+        sh->kind = eq(name, "Shapes.AddTriangle") ? 1 : eq(name, "Shapes.AddLine") ? 2 : 3;
+        sh->scale_x = sh->scale_y = 1;
+        if (sh->kind == 3) {
+            sh->text = dupstr(textof(a[0])); sh->text_size = font_size; sh->text_italic = font_italic;
+            snprintf(sh->text_font, sizeof(sh->text_font), "%.240s%s", font_name,font_bold?" Bold":"");
+        } else {
+            int count = sh->kind == 1 ? 6 : 4;
+            for (int i = 0; i < count; i++) sh->points[i] = num(a[i]);
+            double l = sh->points[0], r = l, t = sh->points[1], b = t;
+            for (int i = 2; i < count; i += 2) { l = fmin(l, sh->points[i]); r = fmax(r, sh->points[i]); t = fmin(t, sh->points[i+1]); b = fmax(b, sh->points[i+1]); }
+            sh->zx = sh->w = r-l; sh->zy = sh->h = b-t;
+        }
+        return id;
+    }
+    if (eq(name, "Shapes.SetText") || eq(name, "Shapes.HideShape") || eq(name, "Shapes.ShowShape")) {
+        Shape *sh = shape_by(a[0]);
+        if (sh) {
+            if (eq(name, "Shapes.SetText")) { if (sh->kind == 3) { free(sh->text); sh->text = dupstr(textof(a[1])); } }
+            else sh->hidden = eq(name, "Shapes.HideShape");
+            dirty = 1;
+        }
+        return (V){0};
+    }
+    if (eq(name, "GraphicsWindow.FillTriangle") || eq(name, "GraphicsWindow.DrawTriangle")) {
+        double points[6]; for (int i = 0; i < 6; i++) points[i] = num(a[i]);
+        raster_triangle(canvas, points, eq(name, "GraphicsWindow.FillTriangle") ? brush : pen, eq(name, "GraphicsWindow.FillTriangle"), penwidth);
+        dirty = 1; return (V){0};
+    }
     if (eq(name, "Shapes.AddImage")) {
         int image = slim_image_load(textof(a[0]));
         if (!image) return string("");
@@ -2529,6 +3012,7 @@ static V builtin(const char * name, int argc, V * a) {
     if (eq(name, "Shapes.Remove")) {
         Shape * sh = shape_by(a[0]);
         if (!sh) return (V) { 0 };
+        free(sh->text); sh->text = NULL;
         sh->deleted = 1;
         sh->w = sh->h = 0;
         sh->active = 0;
@@ -2538,6 +3022,7 @@ static V builtin(const char * name, int argc, V * a) {
     if (eq(name, "Shapes.Zoom")) {
         Shape * sh = shape_by(a[0]);
         if (!sh) return (V) { 0 };
+        sh->scale_x = fabs(num(a[1])); sh->scale_y = fabs(num(a[2]));
         sh->w = fabs(sh->zx * num(a[1]));
         sh->h = fabs(sh->zy * num(a[2]));
         dirty = 1;
@@ -2553,9 +3038,12 @@ static V builtin(const char * name, int argc, V * a) {
     }
     if (eq(name, "graphicswindow.clear")) {
         for (int i = 0; i < nshapes; i++) {
+            free(shapes[i].text); shapes[i].text = NULL;
             shapes[i].deleted = 1;
             shapes[i].active = 0;
         }
+        for (int i = 0; i < ncontrols; i++) { controls[i].deleted = 1; free(controls[i].text); controls[i].text = NULL; }
+        control_focus = control_pressed = last_button = last_textbox = -1;
         for (int i = 0; i < gw_w * gw_h; i++) canvas[i] = background;
         dirty = 1;
         return (V) { 0 };
@@ -2628,7 +3116,7 @@ static V builtin(const char * name, int argc, V * a) {
             if (!p) fatal("Out of memory");
             shapes = p;
         }
-        Shape s = { 0 };
+        Shape s = { 0 }; s.opacity=100;
         s.w = num(a[0]);
         s.h = num(a[1]);
         s.zx = s.w;
@@ -2696,6 +3184,7 @@ static void runtime_finish(void) {
 }
 
 static void runtime_cleanup(void) {
+    slim_key_mode(0);
     slim_media_cleanup();
     slim_vector_cleanup();
     if (console_colored) fputs("\033[0m", stdout);
@@ -2704,7 +3193,10 @@ static void runtime_cleanup(void) {
     free(temps);
     if (globals) arr_free(globals);
     if (stacks) arr_free(stacks);
-    if (namedarrays) arr_free(namedarrays);
+
+    for (int i = 0; i < nshapes; i++) free(shapes[i].text);
+    for (int i = 0; i < ncontrols; i++) free(controls[i].text);
+    free(controls);
     free(shapes);
     free(canvas);
     free(frame);

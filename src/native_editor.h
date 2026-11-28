@@ -197,8 +197,10 @@ static int cursor_col(void) {
     return column_at(ed.lines[cursor_row()], ed.cur);
 }
 
+static int native_help_closed, native_help_scroll;
+static const API *native_help_last;
 static int editor_width(void) {
-    return ed.w - 324;
+    return ed.w - (native_help_closed?28:324);
 }
 
 static int editor_y(void) {
@@ -551,43 +553,8 @@ static void request_action(int action) {
     perform_action(action);
 }
 
-static char slim_executable[PATH_MAX];
-#ifdef _WIN32
-static char * * slim_utf8_argv;
-static int slim_utf8_argc;
-static void free_main_args(void) {
-    for (int i = 0; i < slim_utf8_argc; i++) free(slim_utf8_argv[i]);
-    free(slim_utf8_argv);
-}
 
-static void unicode_main_args(int * argc, char * * * argv) {
-    HMODULE shell = LoadLibraryW(L"shell32.dll");
-    if (!shell) return;
-    typedef LPWSTR * (WINAPI * ParseArgs)(LPCWSTR, int *);
-    FARPROC symbol = GetProcAddress(shell, "CommandLineToArgvW");
-    ParseArgs parse = NULL;
-    memcpy(& parse, & symbol, sizeof(parse));
-    int count = 0;
-    LPWSTR * wide = parse ? parse(GetCommandLineW(), & count) : NULL;
-    if (!wide) {
-        FreeLibrary(shell);
-        return;
-    }
-    slim_utf8_argv = mem((size_t)(count + 1) * sizeof(char *));
-    slim_utf8_argc = count;
-    for (int i = 0; i < count; i++) {
-        int n = WideCharToMultiByte(CP_UTF8, 0, wide[i], - 1, NULL, 0, NULL, NULL);
-        slim_utf8_argv[i] = mem((size_t) n);
-        WideCharToMultiByte(CP_UTF8, 0, wide[i], - 1, slim_utf8_argv[i], n, NULL, NULL);
-    }
-    LocalFree(wide);
-    FreeLibrary(shell);
-    * argc = count;
-    * argv = slim_utf8_argv;
-    atexit(free_main_args);
-}
 
-#endif
 #ifdef _WIN32
 static void stop_program(void) {
     if (ed.child && !ed.stopping) {
@@ -1476,6 +1443,7 @@ static void zoom_text(int delta) {
 }
 
 static void key_event(int key, uint16_t mods) {
+    if(key==1073741882){native_help_closed=!native_help_closed;return;}
     int ctrl = (mods & 0xc0) != 0, shift = (mods & 3) != 0;
     if (ctrl && (key == '+' || key == '=' || key == 1073741911)) {
         zoom_text(2);
@@ -1694,10 +1662,13 @@ static void mouse_event(int x, int y, int pressed, int shift) {
         return;
     }
     if (x >= editor_width()) {
+        if(!pressed)return;
+        if(native_help_closed){native_help_closed=0;return;}
+        if(x>ed.w-44 && y<editor_y()+50){native_help_closed=1;return;}
         ed.focus = 0;
         if (y >= editor_y() + 12 && y < editor_y() + 44) {
             if (x < editor_width() + 60) help_step(- 1);
-            else if (x > ed.w - 65) help_step(1);
+            else if (x > ed.w - 90) help_step(1);
         }
         return;
     }
@@ -1950,25 +1921,16 @@ static void render_ide(void) {
     }
     render_editor();
     int hx = editor_width() + 1, hy = editor_y();
-    box(hx, hy, 323, console_y() - hy, 0xf1f7f3);
-    Rect helpclip = { hx, hy, 323, console_y() - hy };
-    sd.RenderSetClipRect(ir, & helpclip);
-    button(hx + 12, hy + 12, 38, "<", 0);
-    button(ed.w - 50, hy + 12, 38, ">", 0);
-    drawtext(hx + 66, hy + 22, "COMMAND GUIDE", 0x245747);
-    if (ed.help) {
-        wraptext(hx + 18, hy + 65, 286, ed.help->name, 0x19644b);
-        wraptext(hx + 18, hy + 111, 286, ed.help->help, 0x354e43);
-        if (* ed.help->example) {
-            drawtext(hx + 18, hy + 215, "Try it:", 0x245747);
-            box(hx + 12, hy + 242, 298, 135, 0xe2eee6);
-            Rect codeclip = { hx + 16, hy + 246, 290, 127 };
-            sd.RenderSetClipRect(ir, & codeclip);
-            wraptext(hx + 20, hy + 252, 282, ed.help->example, 0x214d40);
-            sd.RenderSetClipRect(ir, & helpclip);
-        }
-    } else wraptext(hx + 18, hy + 70, 286, "Start with:\nTextWindow.WriteLine(\"Hello!\")\n\nMove the cursor to a command to see its description and example.\n\nUse < and > to browse the commands.", 0x354e43);
-    sd.RenderSetClipRect(ir, NULL);
+    if(native_help_closed){box(hx,hy,28,console_y()-hy,0xf1f7f3);button(hx,hy+12,26,"<",0);}
+    else {
+        box(hx, hy, 323, console_y() - hy, 0xf1f7f3);
+        button(hx+12,hy+12,38,"<",0);button(ed.w-80,hy+12,30,">",0);button(ed.w-44,hy+12,32,"x",0);
+        drawtext(hx+60,hy+22,doc_label("title","CONTEXT HELP"),0x245747);
+        Rect clip={hx+12,hy+56,300,console_y()-hy-60};sd.RenderSetClipRect(ir,&clip);
+        if(native_help_last!=ed.help){native_help_last=ed.help;native_help_scroll=0;}
+        if(ed.help){char *doc=docs_native_text(ed.help);if(doc){wraptext(hx+18,hy+62-native_help_scroll,280,doc,0x354e43);free(doc);}else{char fallback[8192];snprintf(fallback,sizeof(fallback),"%s\n\n%s\n\n%s",ed.help->name,ed.help->help,ed.help->example);wraptext(hx+18,hy+62-native_help_scroll,280,fallback,0x354e43);}}
+        sd.RenderSetClipRect(ir,NULL);
+    }
     render_console();
     box(0, ed.h - 23, ed.w, 23, 0xdce8f2);
     char status[1024];
@@ -2110,6 +2072,7 @@ static int ide_test(void) {
 }
 
 static int ide(const char * path, int test) {
+    docs_load_native();
     if (!sdl_load()) {
         fputs("SDL2 runtime missing. Linux: libsdl2-2.0-0; Windows: SDL2.dll\n", stderr);
         return 1;
@@ -2177,7 +2140,8 @@ static int ide(const char * path, int test) {
             else if (e.type == 0x403u) {
                 int mx, my;
                 sd.GetMouseState(& mx, & my);
-                wheel_event(e.wheel.y,(sd.GetModState() & 0xc0) != 0, my);
+                if(mx>=editor_width() && !native_help_closed){native_help_scroll-=e.wheel.y*40;if(native_help_scroll<0)native_help_scroll=0;if(native_help_scroll>8000)native_help_scroll=8000;}
+                else wheel_event(e.wheel.y,(sd.GetModState() & 0xc0) != 0, my);
             }
         }
         poll_program();

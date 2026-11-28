@@ -20,6 +20,8 @@ static void test_up(void) {
     tick(103);
 }
 
+static int text_input_events;
+static void test_text_input(void){text_input_events++;}
 static int runtime_test(void) {
     runtime_init();
     atexit(runtime_cleanup);
@@ -104,8 +106,28 @@ static int runtime_test(void) {
         number(20)
     });
     if (turtle_y != 80) fatal("turtle test");
+    V button=builtin("Controls.AddButton",3,(V[]){string("Old"),number(5),number(5)});
+    builtin("Controls.SetButtonCaption",2,(V[]){button,string("New")});
+    if(strcmp(textof(builtin("Controls.GetButtonCaption",1,&button)),"New"))fatal("button caption test");
+    V textbox=builtin("Controls.AddMultiLineTextBox",2,(V[]){number(10),number(30)});
+    control_focus=control_index(textbox);Event enter={0};enter.type=0x300;enter.key.keysym.sym=13;controls_event(&enter);
+    if(strcmp(controls[control_focus].text,"\n"))fatal("multiline input test");
+    event_set(8,test_text_input);Event input={0};input.type=0x303;strcpy(input.text.text,"ár");sd.PushEvent(&input);pump();
+    if(text_input_events!=1 || strcmp(textof(property_get("GraphicsWindow.LastText")),"ár"))fatal("text input event test");
+    property_set("GraphicsWindow.FontBold",boolean(1));if(!truth(property_get("GraphicsWindow.FontBold")))fatal("bold property test");
+    V faded=builtin("Shapes.AddRectangle",2,(V[]){number(10),number(10)});
+    if(num(builtin("Shapes.GetOpacity",1,&faded))!=100)fatal("default opacity test");
+    builtin("Shapes.SetOpacity",2,(V[]){faded,number(35)});
+    if(num(builtin("Shapes.GetOpacity",1,&faded))!=35)fatal("opacity test");
+    if(strcmp(textof(builtin("GraphicsWindow.GetPixel",2,(V[]){number(0),number(0)})),"#FF0000"))fatal("get pixel test");
+    builtin("Turtle.MoveTo",2,(V[]){number(80),number(70)});
+    if(fabs(turtle_x-80)>.001 || fabs(turtle_y-70)>.001)fatal("turtle MoveTo test");
+    docs_load_native();if(docs_entry("File.WriteContents")<0)fatal("external documentation test");
+    const API *api=lookup(methods,LEN(methods),"File.WriteContents");char *documentation=docs_native_text(api);
+    if(!documentation || !strstr(documentation,"Parameters:") || !strstr(documentation,"filePath"))fatal("native parameter documentation test");
+    free(documentation);docs_clear();
     rt_done = 1;
     runtime_finish();
-    puts("Runtime self-test: OK (values, arrays, colors, pixels, shapes, animation, events, turtle)");
+    puts("Runtime self-test: OK (values, arrays, colors, pixels, shapes, opacity, animation, controls, multiline, text events, turtle, docs)");
     return 0;
 }

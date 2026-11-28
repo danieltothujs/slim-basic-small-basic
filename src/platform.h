@@ -57,6 +57,7 @@
 #include <sys/select.h>
 #include <dlfcn.h>
 #include <dirent.h>
+#include <termios.h>
 #endif
 #define SLIM_PLATFORM(...) __VA_ARGS__ static const char slim_platform_source[] = #__VA_ARGS__;
 #ifdef _WIN32
@@ -68,6 +69,43 @@ static wchar_t * slim_wide(const char * s) {
     if (w) MultiByteToWideChar(CP_UTF8, 0, s, - 1, w, n);
     return w;
 }
+
+static char * * slim_utf8_argv;
+static int slim_utf8_argc;
+static void free_main_args(void) {
+    for (int i = 0; i < slim_utf8_argc; i++) free(slim_utf8_argv[i]);
+    free(slim_utf8_argv);
+}
+
+static void unicode_main_args(int * argc, char * * * argv) {
+    HMODULE shell = LoadLibraryW(L"shell32.dll");
+    if (!shell) return;
+    typedef LPWSTR * (WINAPI * ParseArgs)(LPCWSTR, int *);
+    FARPROC symbol = GetProcAddress(shell, "CommandLineToArgvW");
+    ParseArgs parse = NULL;
+    memcpy(& parse, & symbol, sizeof(parse));
+    int count = 0;
+    LPWSTR * wide = parse ? parse(GetCommandLineW(), & count) : NULL;
+    if (!wide) {
+        FreeLibrary(shell);
+        return;
+    }
+    slim_utf8_argv = calloc((size_t)(count + 1),sizeof(char *));
+    if(!slim_utf8_argv)abort();
+    slim_utf8_argc = count;
+    for (int i = 0; i < count; i++) {
+        int n = WideCharToMultiByte(CP_UTF8, 0, wide[i], - 1, NULL, 0, NULL, NULL);
+        slim_utf8_argv[i] = calloc((size_t)n,1);
+        if(!slim_utf8_argv[i])abort();
+        WideCharToMultiByte(CP_UTF8, 0, wide[i], - 1, slim_utf8_argv[i], n, NULL, NULL);
+    }
+    LocalFree(wide);
+    FreeLibrary(shell);
+    * argc = count;
+    * argv = slim_utf8_argv;
+    atexit(free_main_args);
+}
+
 
 static char *slim_getcwd(char *out, size_t capacity) {
     wchar_t directory[32768];
@@ -176,6 +214,34 @@ static void slim_console_init(void) {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 }
+
+static int slim_path_kind(const char *path) {
+    wchar_t *w=slim_wide(path); DWORD a=w?GetFileAttributesW(w):INVALID_FILE_ATTRIBUTES; free(w);
+    return a==INVALID_FILE_ATTRIBUTES?0:(a&FILE_ATTRIBUTE_DIRECTORY)?2:1;
+}
+static int slim_make_dir(const char *path) { wchar_t *w=slim_wide(path); int r=w?_wmkdir(w):-1;free(w);return r; }
+static int slim_remove_dir(const char *path) { wchar_t *w=slim_wide(path);int r=w?_wrmdir(w):-1;free(w);return r; }
+static char **slim_list_dir(const char *path, int *count) {
+    *count=-1;size_t length=strlen(path);char *pattern=malloc(length+3);if(!pattern)return NULL;
+    snprintf(pattern,length+3,"%s/*",path);wchar_t *w=slim_wide(pattern);free(pattern);
+    WIN32_FIND_DATAW data;HANDLE h=w?FindFirstFileW(w,&data):INVALID_HANDLE_VALUE;free(w);
+    if(h==INVALID_HANDLE_VALUE) {if(slim_path_kind(path)==2)*count=0;return NULL;}
+    char **list=NULL;int n=0;
+    do { if(!wcscmp(data.cFileName,L".") || !wcscmp(data.cFileName,L".."))continue;
+        int bytes=WideCharToMultiByte(CP_UTF8,0,data.cFileName,-1,NULL,0,NULL,NULL);char *name=malloc(bytes);
+        char **next=realloc(list,(size_t)(n+1)*sizeof(*list));if(!name || !next)abort();list=next;
+        WideCharToMultiByte(CP_UTF8,0,data.cFileName,-1,name,bytes,NULL,NULL);list[n++]=name;
+    }while(FindNextFileW(h,&data));FindClose(h);*count=n;return list;
+}
+static int slim_remove_link(const char *path){return slim_path_kind(path)==2?slim_remove_dir(path):slim_unlink(path);}
+static int slim_is_link(const char *path) {wchar_t *w=slim_wide(path);DWORD a=w?GetFileAttributesW(w):0;free(w);return a!=INVALID_FILE_ATTRIBUTES && (a&FILE_ATTRIBUTE_REPARSE_POINT)!=0;}
+static int slim_set_wallpaper(const char *path){wchar_t *w=slim_wide(path);int ok=w && SystemParametersInfoW(SPI_SETDESKWALLPAPER,0,w,SPIF_UPDATEINIFILE|SPIF_SENDCHANGE);free(w);return ok;}
+static DWORD slim_key_saved;static int slim_key_active;
+static void slim_key_mode(int begin){HANDLE h=GetStdHandle(STD_INPUT_HANDLE);if(begin && !slim_key_active && GetConsoleMode(h,&slim_key_saved)){slim_key_active=SetConsoleMode(h,slim_key_saved & ~(ENABLE_LINE_INPUT|ENABLE_ECHO_INPUT))!=0;}else if(!begin && slim_key_active){SetConsoleMode(h,slim_key_saved);slim_key_active=0;}}
+static void slim_console_window(int show) {HWND h=GetConsoleWindow();if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);}
+static void slim_console_title(const char *title) {wchar_t *w=slim_wide(title);if(w){SetConsoleTitleW(w);free(w);}}
+static void slim_console_position(int x,int y) {HWND h=GetConsoleWindow();if(h)SetWindowPos(h,NULL,x,y,0,0,SWP_NOSIZE|SWP_NOZORDER);}
+static int slim_temp_file(char *path,size_t cap) {wchar_t base[32768],file[32768];if(!GetTempPathW(32768,base)||!GetTempFileNameW(base,L"sba",0,file))return 0;return WideCharToMultiByte(CP_UTF8,0,file,-1,path,(int)cap,NULL,NULL)>0;}
 )
 #else
 SLIM_PLATFORM(
@@ -232,6 +298,33 @@ static int slim_stdin_ready(void) {
 static void slim_console_init(void) {
     /* POSIX terminals and pipes already carry UTF-8 bytes unchanged. */
 }
+
+static int slim_path_kind(const char *path) {struct stat st;if(stat(path,&st))return 0;return S_ISDIR(st.st_mode)?2:1;}
+static int slim_make_dir(const char *path) {return mkdir(path,0777);}
+static int slim_remove_dir(const char *path) {return rmdir(path);}
+static int slim_remove_link(const char *path){return slim_unlink(path);}
+static int slim_is_link(const char *path) {struct stat st;return !lstat(path,&st)&&S_ISLNK(st.st_mode);}
+static char **slim_list_dir(const char *path,int *count) {
+    *count=-1;DIR *dir=opendir(path);if(!dir)return NULL;char **list=NULL;int n=0;struct dirent *e;
+    errno=0;
+    while((e=readdir(dir))) {if(!strcmp(e->d_name,".")||!strcmp(e->d_name,".."))continue;
+        char **next=realloc(list,(size_t)(n+1)*sizeof(*list));if(!next)abort();list=next;
+        size_t len=strlen(e->d_name)+1;list[n]=malloc(len);if(!list[n])abort();memcpy(list[n++],e->d_name,len);
+    }
+    int error=errno;closedir(dir);if(error){for(int i=0;i<n;i++)free(list[i]);free(list);return NULL;}*count=n;return list;
+}
+static int slim_set_wallpaper(const char *path){
+    const char *desktop=getenv("XDG_CURRENT_DESKTOP");if(!desktop || (!strstr(desktop,"GNOME")&&!strstr(desktop,"gnome")&&!strstr(desktop,"Cinnamon")))return 0;
+    char absolute[PATH_MAX];if(!realpath(path,absolute) || access(absolute,R_OK))return 0;size_t n=strlen(absolute);char *uri=malloc(3*n+10);if(!uri)return 0;strcpy(uri,"'file://");char *out=uri+8;
+    const char *hex="0123456789ABCDEF";for(const unsigned char *p=(const unsigned char*)absolute;*p;p++){if(isalnum(*p)||strchr("/-._~",*p))*out++=(char)*p;else{*out++='%';*out++=hex[*p>>4];*out++=hex[*p&15];}}*out++='\'';*out=0;
+    pid_t child=fork();if(child==0){const char *schema=strstr(desktop,"Cinnamon")?"org.cinnamon.desktop.background":"org.gnome.desktop.background";execlp("gsettings","gsettings","set",schema,"picture-uri",uri,(char*)NULL);_exit(127);}free(uri);if(child<0)return 0;int status;while(waitpid(child,&status,0)<0){if(errno!=EINTR)return 0;}return WIFEXITED(status)&&WEXITSTATUS(status)==0;
+}
+static struct termios slim_key_saved;static int slim_key_active;
+static void slim_key_mode(int begin){if(begin && !slim_key_active && !tcgetattr(STDIN_FILENO,&slim_key_saved)){struct termios mode=slim_key_saved;mode.c_lflag &= (tcflag_t)~(ICANON|ECHO);mode.c_cc[VMIN]=1;mode.c_cc[VTIME]=0;slim_key_active=tcsetattr(STDIN_FILENO,TCSANOW,&mode)==0;}else if(!begin && slim_key_active){tcsetattr(STDIN_FILENO,TCSANOW,&slim_key_saved);slim_key_active=0;}}
+static void slim_console_window(int show) {(void)show;}
+static void slim_console_title(const char *title) {if(isatty(STDOUT_FILENO)){fputs("\033]0;",stdout);for(const unsigned char *p=(const unsigned char*)title;*p;p++)if(*p>=32 && *p!=127)fputc(*p,stdout);fputs("\007",stdout);}}
+static void slim_console_position(int x,int y) {(void)x;(void)y;}
+static int slim_temp_file(char *path,size_t cap) {const char *tmp=getenv("TMPDIR");if(!tmp || !*tmp)tmp="/tmp";if(snprintf(path,cap,"%s/slimbasic-XXXXXX",tmp)>=(int)cap)return 0;int fd=mkstemp(path);if(fd<0)return 0;close(fd);return 1;}
 )
 #endif
 /* Process supervision does not depend on SDL initialization. */

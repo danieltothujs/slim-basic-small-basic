@@ -1,66 +1,25 @@
 # Slim Basic
 
-### Small language. Native execution. No .NET required.
+### Bringing Small Basic back to life. Native. Independent. No .NET.
 
-Slim Basic is an independent implementation of the Small Basic programming language, written in C and designed for cross-platform use.
+Small Basic made programming feel possible: a few readable commands, a blank canvas, and something you could proudly call your own.
 
-It combines a minimal browser-based editor with a native compiler and runtime. Programs compile to native executables, while graphics and audio run through native system libraries.
+**Slim Basic brings that spirit forward.** It is an independent reimplementation of the Small Basic language, compiler, and runtime, written in C. Familiar BASIC programs become native executables, with a lightweight browser IDE to help you get from your first line to your next idea.
 
-**No .NET runtime, browser plugin, or JavaScript build toolchain is required.**
+The goal is simple: keep Small Basic approachable, keep it available, and give it room to grow.
 
-> Slim Basic is under active development. It implements a growing subset of the Small Basic API; full compatibility is a work in progress.
+## Familiar language, fresh foundations
 
-## Why Slim Basic?
+- **Start creating quickly.** A clean editor with syntax highlighting, code completion, and a searchable command guide with examples.
+- **Make things move.** Graphics, turtle drawing, animated shapes, buttons, text boxes, and mouse and keyboard events.
+- **Go beyond the canvas.** Arrays, stacks, timers, Unicode text, images, and sound.
+- **Build native applications.** Compile to an executable or export C source. No .NET runtime or JavaScript build toolchain required.
+- **Keep it yours.** An MIT-licensed C codebase with the editor assets embedded for offline use.
 
-Small Basic makes programming approachable through a readable language and straightforward commands. Slim Basic brings that programming model to an independent native implementation without depending on .NET.
-
-The project focuses on:
-
-- **A simple editing experience** — a clean browser interface without distracting panels.
-- **Native programs** — compile and run BASIC source as native executables.
-- **An independent runtime** — implemented in C, without a .NET dependency.
-- **Cross-platform design** — shared compiler and runtime code with platform-specific services where needed.
-- **Unicode support** — UTF-8 source, Unicode identifiers and strings, and scalable text rendering.
-
-## Features
-
-### Minimal browser IDE
-
-- Syntax highlighting and caret-positioned code completion
-- Searchable command reference with usage examples
-- Find and replace, undo and redo, and standard clipboard editing
-- Native Open, Save As, and Export dialogs
-- Separate terminal windows for program input and output
-- Run and Stop controls
-- Light and dark themes
-- Embedded frontend assets for offline use
-
-### Native compiler and runtime
-
-- Native C code generation and executable compilation
-- Variables, expressions, conditions, loops, labels, and subroutines
-- Arrays, stacks, timers, and event handlers
-- Graphics primitives, turtle graphics, shapes, and animations
-- Local and HTTP/HTTPS image loading
-- Image transparency, scaling, and shape rotation
-- Asynchronous WAV playback and sound mixing
-- Unicode vector text through Pango/Cairo
-
-Support varies by API and installed runtime dependencies. See the compatibility notes below.
-
-## A first program
+## Draw your first idea
 
 ```basic
-TextWindow.Write("What is your name? ")
-name = TextWindow.Read()
-TextWindow.WriteLine("Hello, " + name + "!")
-```
-
-A little graphics:
-
-```basic
-GraphicsWindow.Title = "Hello from Slim Basic"
-GraphicsWindow.BackgroundColor = "White"
+GraphicsWindow.Title = "Hello, Slim Basic!"
 GraphicsWindow.PenColor = "SteelBlue"
 Turtle.Speed = 10
 
@@ -70,148 +29,37 @@ For i = 1 To 36
 EndFor
 ```
 
-## Build
+## Get started
 
-### Linux
-
-From the repository root:
+**Linux** — build and launch from the repository root:
 
 ```sh
-gcc -std=c11 -O2 -Wall -Wextra main.c -o slimbasic -lm -ldl
-```
-
-Launch the editor:
-
-```sh
+gcc -std=c11 -O2 main.c -o slimbasic -lm -ldl
 ./slimbasic
 ```
 
-The application opens the browser interface and prints a local session URL.
-
-### Windows
-
-Build with MinGW-w64:
+**Windows / MinGW-w64:**
 
 ```sh
-gcc -std=c11 -O2 -Wall -Wextra -finput-charset=UTF-8 main.c \
-  -o slimbasic.exe -lm -lcomdlg32 -lws2_32
+gcc -std=c11 -O2 -finput-charset=UTF-8 main.c -o slimbasic.exe -lm -lcomdlg32 -lws2_32
 ```
 
-Windows support is implemented but has not yet been verified through a complete build and desktop test cycle.
-
-### Runtime dependencies
-
-Install the libraries needed for the features you use:
-
-| Component | Purpose |
-| --- | --- |
-| A modern browser | Browser-based editor |
-| GCC-compatible compiler | Native program compilation |
-| SDL2 2.0.7+ | Native graphics and audio |
-| Cairo/Pango | PNG loading, vector text, font shaping and fallback |
-| libcurl | HTTP/HTTPS asset loading |
-| SDL2_image, optional | Additional image formats |
-| Zenity or KDialog on Linux | Native file dialogs |
-| A supported terminal emulator on Linux | Separate program terminal windows |
-
-Typical supported Linux terminals include Xterm, Xfce Terminal, GNOME Terminal, Konsole, and MATE Terminal.
-
-## Command-line usage
+Use a modern browser for the IDE and a GCC-compatible compiler for compiling programs. Graphics and audio require SDL2 2.0.7+. Optional libraries add image formats, network loading, and richer text rendering. Linux file dialogs use Zenity or KDialog.
 
 ```sh
-# Open a program in the browser editor
-./slimbasic program.sb
-
-# Compile and run in the current terminal
-./slimbasic --run program.sb
-
-# Check syntax and API usage
-./slimbasic --check program.sb
-
-# Generate C source
-./slimbasic --emit-c program.sb -o program.c
-
-# Export a native executable
-./slimbasic --build program.sb -o program
-
-# Start the editor without opening a browser automatically
-./slimbasic --web program.sb --no-browser
-
-# Show all command-line options
-./slimbasic --help
+./slimbasic program.sb                   # Open in the IDE
+./slimbasic --run program.sb             # Compile and run
+./slimbasic --check program.sb           # Check syntax and APIs
+./slimbasic --build program.sb -o app     # Export an executable
+./slimbasic --emit-c program.sb -o app.c  # Export C source
 ```
 
-Linux console exports are statically linked. Graphical and media exports can bundle native runtime libraries and the ELF loader.
+## Help shape the next chapter
 
-External assets, fonts, desktop services, and graphics drivers may still be required on the target machine. Exported applications target the platform on which they are built.
+Slim Basic is actively growing. Small Basic compatibility is incomplete; some programs need changes. Linux compiler, runtime, editor, and export tests have passed. Windows support is implemented but still needs build and desktop validation.
 
-## Editor shortcuts
+Contribute an API implementation, a test, a small example, or a bug report. Every working program helps bring more of Small Basic back to life.
 
-| Shortcut | Action |
-| --- | --- |
-| F5 | Run |
-| F6 | Stop |
-| Ctrl+N | New program |
-| Ctrl+O | Open |
-| Ctrl+S | Save |
-| Ctrl+Shift+S | Save As |
-| Ctrl+E | Export executable |
-| Ctrl+F | Find and replace |
-| Ctrl+Space | Code completion |
-| Ctrl+Z | Undo |
-| Ctrl+Y / Ctrl+Shift+Z | Redo |
-| Ctrl+plus / minus | Change editor font size |
-| Ctrl+0 | Reset editor font size |
+---
 
-Some shortcuts may be reserved by the browser or operating system. Toolbar controls provide the corresponding actions.
-
-## Compatibility and project status
-
-Slim Basic is an independent implementation, not a replacement for every feature of Microsoft Small Basic.
-
-The current compatibility audit covers **156 API entries**:
-
-- **77 have implementations.**
-- **76 are not yet implemented.**
-- **3 remain explicit placeholders.**
-
-Missing functionality includes Controls, File, Dictionary, and portions of the Shapes, Sound, TextWindow, and other APIs.
-
-Existing implementations also have practical limits: audio playback currently supports WAV, some image formats require SDL2_image, and font rendering depends on installed fonts and Pango/Cairo.
-
-### Platform validation
-
-- **Linux:** compiler, runtime, native editor, media, terminal integration, and export regression tests have passed.
-- **Windows:** code paths are present; build and desktop validation remain outstanding.
-- **Other platforms:** portability is a design goal, not a claim of verified support.
-- **Browser interface:** automated rendered-layout and interaction verification remains outstanding.
-
-Programs that use unsupported APIs or unavailable external services may require changes.
-
-## Development
-
-The application is assembled from `main.c` and private implementation modules under `src/`.
-
-The compiler embeds its runtime into generated C programs. The browser interface is also embedded in the executable, allowing the editor to run without a separate frontend installation.
-
-Contributions are welcome, particularly in:
-
-- Implementing missing Small Basic APIs
-- Adding compatibility and regression tests
-- Improving Windows support
-- Verifying Unicode input and browser behavior
-- Improving portability, performance, and accessibility
-
-When reporting a problem, include a minimal BASIC program, your operating system, compiler version, and any relevant error output.
-
-## Independence
-
-Slim Basic is an independent project and is not affiliated with, endorsed by, or maintained by Microsoft.
-
-Small Basic and other product names belong to their respective owners.
-
-## License
-
-Slim Basic is distributed under the MIT License. License text and retained embedded-font notices are included in the source code.
-
-Native libraries and fonts retain their respective licenses.
+**MIT licensed.** See the source for license and embedded-font notices. Dependencies retain their own licenses. Slim Basic is independent and is not affiliated with Microsoft.
