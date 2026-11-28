@@ -8,6 +8,14 @@ Small Basic made programming feel possible: a few readable commands, a blank can
 
 The goal is simple: keep Small Basic approachable, keep it available, and give it room to grow.
 
+## Download for Windows
+
+[**Download Slim Basic for Windows**](https://drive.google.com/file/d/12Zs8Mexfy9S1U2ZFAZDQT-45spq8PcDN/view?usp=sharing)
+
+Download the ZIP, extract it, and open **slimbasic.exe**. No installation needed!
+
+Requires Windows 10 or 11 (64-bit).
+
 ## Familiar language, fresh foundations
 
 - **Start creating quickly.** A clean editor with syntax highlighting, code completion, and a searchable command guide with examples.
